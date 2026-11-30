@@ -208,6 +208,11 @@ class Pembelian extends Model
         return $this->details()->sum('total_harga');
     }
 
+    public function totalBerat()
+    {
+        return $this->details()->sum('jumlah');
+    }
+
     public function getCountDetailString()
     {
         return (string) $this->details()->count() . ' items';

@@ -210,8 +210,10 @@ class PembelianApi extends Controller
         $pembelians = Pembelian::whereHas('toko', fn ($query) => $query->where('id', $request->toko_id))->get();
 
         $totalNominal = 0;
+        $totalBerat = 0;
         foreach ($pembelians as $pembelian) {
             $totalNominal += $pembelian->totalHarga();
+            $totalBerat += $pembelian->totalBerat();
         }
 
         $totalCount = $pembelians->count();
@@ -219,7 +221,7 @@ class PembelianApi extends Controller
 
             
         return $this->apiResponseOk(
-            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount],
+            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount, 'total_berat' => $totalBerat],
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
@@ -229,8 +231,15 @@ class PembelianApi extends Controller
         $totalNominal = Pembelian::get()
             ->sum(fn (Pembelian $pembelian) => $pembelian->totalHarga());
 
+        $totalCount = Pembelian::count();
+
+        $totalBerat = 0;
+        foreach (Pembelian::get() as $pembelian) {
+            $totalBerat += $pembelian->totalBerat();
+        }
+
         return $this->apiResponseOk(
-            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => Pembelian::count()],
+            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount, 'total_berat' => $totalBerat],
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
