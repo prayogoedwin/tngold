@@ -156,6 +156,9 @@ class TransaksiApi extends Controller
                     });
             });
         }
+
+        $transaksis->orderBy('id', 'desc');
+
         $transaksis = $transaksis->paginate($per_page, ['*'], 'page', $page);
 
         $data = $transaksis->getCollection()
@@ -199,6 +202,9 @@ class TransaksiApi extends Controller
                     });
             });
         }
+
+        $transaksis->orderBy('id', 'desc');
+
         $transaksis = $transaksis->paginate($per_page, ['*'], 'page', $page);
 
         $data = $transaksis->getCollection()
