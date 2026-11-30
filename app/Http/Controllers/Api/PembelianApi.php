@@ -39,7 +39,14 @@ class PembelianApi extends Controller
                 description: 'Page number',
                 required: false,
                 schema: new OA\Schema(type: 'integer', default: 1)
-            )
+            ),
+            new OA\Parameter(
+                name: 'search',
+                description: 'Search query',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'string', example: '')
+            ),
         ],
         responses: [
             new OA\Response(
@@ -92,13 +99,28 @@ class PembelianApi extends Controller
     {
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
+        $searchQuery = $request->string('search');
+
 
         $user = $request->user();
         $toko_id = $user->tokos->first()->id;
 
         $pembelians = Pembelian::whereHas('toko', function ($query) use ($toko_id) {
             $query->where('id', $toko_id);
-        })->paginate($per_page, ['*'], 'page', $page);
+        });
+
+        if ($searchQuery != '') {
+            $pembelians->where(function ($query) use ($searchQuery) {
+                $query->where('no_invoice', 'like', "%{$searchQuery}%")
+                    ->orWhere('nama_pembeli', 'like', "%{$searchQuery}%")
+                    ->orWhere('no_hp_pembeli', 'like', "%{$searchQuery}%")
+                    ->orWhere('keterangan', 'like', "%{$searchQuery}%")
+                    ->orWhere('tanggal', 'like', "%{$searchQuery}%")
+                    ->orWhere('status', 'like', "%{$searchQuery}%");
+            });
+        }
+
+        $pembelians = $pembelians->paginate($per_page, ['*'], 'page', $page);
 
         $data = $pembelians->getCollection()
             ->map(
@@ -118,8 +140,22 @@ class PembelianApi extends Controller
     {
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
+        $searchQuery = $request->string('search');
 
-        $pembelians = Pembelian::paginate($per_page, ['*'], 'page', $page);
+        $pembelians = Pembelian::query();
+
+        if ($searchQuery != '') {
+            $pembelians->where(function ($query) use ($searchQuery) {
+                $query->where('no_invoice', 'like', "%{$searchQuery}%")
+                    ->orWhere('nama_pembeli', 'like', "%{$searchQuery}%")
+                    ->orWhere('no_hp_pembeli', 'like', "%{$searchQuery}%")
+                    ->orWhere('keterangan', 'like', "%{$searchQuery}%")
+                    ->orWhere('tanggal', 'like', "%{$searchQuery}%")
+                    ->orWhere('status', 'like', "%{$searchQuery}%");
+            });
+        }
+
+        $pembelians = $pembelians->paginate($per_page, ['*'], 'page', $page);
 
         $data = $pembelians->getCollection()
             ->map(
@@ -143,7 +179,7 @@ class PembelianApi extends Controller
         description: 'Retrieves the total nominal of pembelian for a specific store. Requires the view-transaksis permission.',
         tags: ['Pembelian'],
         security: [['bearerAuth' => []]],
-        
+
         responses: [
             new OA\Response(
                 response: 200,
@@ -207,7 +243,7 @@ class PembelianApi extends Controller
             'toko_id' => 'required|integer|exists:tokos,id'
         ]);
 
-        $pembelians = Pembelian::whereHas('toko', fn ($query) => $query->where('id', $request->toko_id))->get();
+        $pembelians = Pembelian::whereHas('toko', fn($query) => $query->where('id', $request->toko_id))->get();
 
         $totalNominal = 0;
         $totalBerat = 0;
@@ -219,7 +255,7 @@ class PembelianApi extends Controller
         $totalCount = $pembelians->count();
 
 
-            
+
         return $this->apiResponseOk(
             data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount, 'total_berat' => $totalBerat],
             message: 'Total nominal pembelian retrieved successfully.'
@@ -229,7 +265,7 @@ class PembelianApi extends Controller
     {
 
         $totalNominal = Pembelian::get()
-            ->sum(fn (Pembelian $pembelian) => $pembelian->totalHarga());
+            ->sum(fn(Pembelian $pembelian) => $pembelian->totalHarga());
 
         $totalCount = Pembelian::count();
 

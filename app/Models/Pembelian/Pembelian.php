@@ -206,7 +206,7 @@ class Pembelian extends Model
 
     public function totalHarga()
     {
-        return $this->details()->sum('total_harga');
+        return (double) $this->details()->sum('total_harga');
     }
 
     public function totalBerat()
