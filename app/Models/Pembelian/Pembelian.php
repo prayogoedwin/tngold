@@ -20,12 +20,14 @@ class Pembelian extends Model
         'keterangan',
         'status',
         'tanggal',
+        'admin_can_edit',
         'created_by',
         'updated_by',
         'deleted_by',
     ];
     protected $casts = [
         'tanggal' => 'datetime',
+        'admin_can_edit' => 'boolean',
     ];
 
     protected static function booted()
@@ -134,6 +136,19 @@ class Pembelian extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
+                [
+                    'name' => 'admin_can_edit',
+                    'data' => 'admin_can_edit',
+                    'display_value' => 'admin_can_edit',
+                    'type' => 'checkbox',
+                    'validation' => 'nullable|boolean',
+                    'label' => 'Admin Can Edit',
+                    'required' => false,
+                    'inTable' => false,
+                    'inCreateForm' => false,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
                 
                 [
                     'name' => 'status',
@@ -178,6 +193,7 @@ class Pembelian extends Model
             'tanggal' => $this->tanggal,
             'status' => $this->status,
             'keterangan' => $this->keterangan,
+            'admin_can_edit' => $this->admin_can_edit,
             'total_harga' => $this->totalHarga(),
         ];
     }
