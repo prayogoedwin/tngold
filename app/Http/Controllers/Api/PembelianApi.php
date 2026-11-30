@@ -214,10 +214,12 @@ class PembelianApi extends Controller
             $totalNominal += $pembelian->totalHarga();
         }
 
+        $totalCount = $pembelians->count();
+
 
             
         return $this->apiResponseOk(
-            data: ['total_nominal_pembelian' => $totalNominal],
+            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount],
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
@@ -228,7 +230,7 @@ class PembelianApi extends Controller
             ->sum(fn (Pembelian $pembelian) => $pembelian->totalHarga());
 
         return $this->apiResponseOk(
-            data: ['total_nominal_pembelian' => $totalNominal],
+            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => Pembelian::count()],
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
