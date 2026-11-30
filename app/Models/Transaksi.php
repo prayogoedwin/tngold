@@ -185,9 +185,10 @@ class Transaksi extends Model
             'transaksi_kategori_id' => $this->transaksi_kategori_id,
             'kategori' => $this->transaksiKategori ? $this->transaksiKategori->name : null,
             'toko_id' => $this->toko_id,
-            'created_by' => $this->createdBy ? $this->createdBy->name : null,
             'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at
+            'created_by' => $this->createdBy ? $this->createdBy->name : null,
+            'updated_at' => $this->updated_at,
+            'updated_by' => $this->updatedBy ? $this->updatedBy->name : null,
         ];
     }
 
