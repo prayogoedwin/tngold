@@ -229,6 +229,8 @@ class AppVersion extends Model
             'catatan' => $this->catatan,
             'release_at' => $this->release_at,
             'released_by' => $this->released_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 

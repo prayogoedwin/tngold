@@ -207,6 +207,7 @@ class HargaEmas extends Model
             'jumlah' => $this->jumlah,
             'harga_beli' => $this->harga_beli,
             'keterangan' => $this->keterangan,
+            'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
     }

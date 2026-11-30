@@ -190,11 +190,12 @@ class Pembelian extends Model
             'no_invoice' => $this->no_invoice,
             'nama_pembeli' => $this->nama_pembeli,
             'no_hp_pembeli' => $this->no_hp_pembeli,
-            'tanggal' => $this->tanggal,
             'status' => $this->status,
             'keterangan' => $this->keterangan,
             'admin_can_edit' => $this->admin_can_edit,
             'total_harga' => $this->totalHarga(),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 
