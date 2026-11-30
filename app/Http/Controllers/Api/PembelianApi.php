@@ -120,6 +120,8 @@ class PembelianApi extends Controller
             });
         }
 
+        $pembelians = $pembelians->orderBy('id', 'desc');
+
         $pembelians = $pembelians->paginate($per_page, ['*'], 'page', $page);
 
         $data = $pembelians->getCollection()
@@ -154,6 +156,8 @@ class PembelianApi extends Controller
                     ->orWhere('status', 'like', "%{$searchQuery}%");
             });
         }
+
+        $pembelians = $pembelians->orderBy('id', 'desc');
 
         $pembelians = $pembelians->paginate($per_page, ['*'], 'page', $page);
 
