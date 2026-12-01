@@ -195,7 +195,9 @@ class Pembelian extends Model
             'admin_can_edit' => $this->admin_can_edit,
             'total_harga' => $this->totalHarga(),
             'created_at' => $this->created_at,
+            'created_by' => $this->created_by,
             'updated_at' => $this->updated_at,
+            'updated_by' => $this->updated_by,
         ];
     }
 

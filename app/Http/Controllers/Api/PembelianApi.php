@@ -388,9 +388,15 @@ class PembelianApi extends Controller
     {
         $transaksi = $pembelian->transaksiOne();
 
+        $data = $pembelian->transformed();
+
+        $data['details'] = $pembelian->details()->get()->map(function ($detail) {
+            return $detail->transformed();
+        });
+
         return $this->apiResponseOk(
             data: [
-                'data' => $pembelian->transformed(),
+                'data' => $data,
                 'transaksi' => $transaksi->transformed() ?? null,
             ],
             message: 'Pembelian retrieved successfully.'

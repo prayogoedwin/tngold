@@ -140,6 +140,19 @@ class PembelianDetail extends Model
         ];
     }
 
+    public function transformed(): array
+    {
+        return [
+            'id' => $this->id,
+            'emas_asal' => $this->emas_asal,
+            'kadar' => $this->kadar,
+            'satuan' => $this->satuan,
+            'jumlah' => $this->jumlah,
+            'harga_per_satuan' => $this->harga_per_satuan,
+            'total_harga' => $this->total_harga,
+        ];
+    }
+
     public function pembelian()
     {
         return $this->belongsTo(Pembelian::class, 'pembelian_id');
