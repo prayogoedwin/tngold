@@ -19,7 +19,9 @@ return new class extends Migration
             $table->string('satuan');
             $table->integer('jumlah');
             $table->integer('harga_per_satuan');
+            $table->float('berat');
             $table->integer('total_harga');
+            $table->text('keterangan')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

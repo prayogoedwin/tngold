@@ -167,6 +167,8 @@ class PembelianController extends Controller
             'details.*.kadar' => ['required'],
             'details.*.satuan' => ['required', 'string'],
             'details.*.jumlah' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric'],
+            'details.*.keterangan' => ['nullable', 'string', 'max:255'],
             'details.*.harga_per_satuan' => ['required', 'numeric'],
             'details.*.total_harga' => ['required', 'numeric'],
         ]);

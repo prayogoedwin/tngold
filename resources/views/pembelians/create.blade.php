@@ -160,7 +160,9 @@
             satuan: '',
             jumlah: '',
             harga_per_satuan: '',
+            berat: '',
             total_harga: '',
+            keterangan: '',
         },
 
         resetForm() {
@@ -171,7 +173,9 @@
                 satuan: '',
                 jumlah: '',
                 harga_per_satuan: '',
+                berat: '',
                 total_harga: '',
+                keterangan: '',
             };
         },
 
@@ -209,10 +213,10 @@
         },
 
         calculateTotal() {
-            const jumlah = Number(this.form.jumlah) || 0;
+            const berat = Number(this.form.berat) || 0;
             const harga = Number(this.form.harga_per_satuan) || 0;
 
-            this.form.total_harga = jumlah * harga;
+            this.form.total_harga = berat * harga;
         },
 
         save() {
@@ -317,12 +321,27 @@
                                                 :name="`details[${index}][harga_per_satuan]`"
                                                 :value="item.harga_per_satuan">
                                         </td>
+                                        <td class="p-3">
+                                            <span x-text="item.berat"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][berat]`"
+                                                :value="item.berat">
+                                        </td>
+
+                                        
 
                                         <td class="p-3">
                                             <span x-text="formatNumber(item.total_harga)"></span>
                                             <input type="hidden"
                                                 :name="`details[${index}][total_harga]`"
                                                 :value="item.total_harga">
+                                        </td>
+
+                                        <td class="p-3">
+                                            <span x-text="item.keterangan"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][keterangan]`"
+                                                :value="item.keterangan">
                                         </td>
 
                                         <td class="p-3 text-center whitespace-nowrap">
@@ -459,6 +478,30 @@
                                     type="text"
                                     x-model="form.harga_per_satuan"
                                     readonly
+                                    class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            </div>
+
+                            {{-- Berat --}}
+                            <div class="mb-4">
+                                <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
+                                    Berat
+                                </label>
+
+                                <input
+                                    type="text"
+                                    x-model="form.berat"
+                                    class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            </div>
+
+                            {{-- Keterangan --}}
+                            <div class="mb-4">
+                                <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
+                                    Keterangan
+                                </label>
+
+                                <input
+                                    type="text"
+                                    x-model="form.keterangan"
                                     class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                             </div>
 

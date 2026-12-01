@@ -164,7 +164,9 @@
                 'satuan' => $detail->satuan,
                 'jumlah' => $detail->jumlah,
                 'harga_per_satuan' => $detail->harga_per_satuan,
+                'berat' => $detail->berat,
                 'total_harga' => $detail->total_harga,
+                'keterangan' => $detail->keterangan,
             ])->values(),
         ),
         modal: false,
@@ -179,7 +181,9 @@
             satuan: '',
             jumlah: '',
             harga_per_satuan: '',
+            berat: '',
             total_harga: '',
+            keterangan: '',
         },
 
         resetForm() {
@@ -190,7 +194,9 @@
                 satuan: '',
                 jumlah: '',
                 harga_per_satuan: '',
+                berat: '',
                 total_harga: '',
+                keterangan: '',
             };
         },
 
@@ -215,7 +221,9 @@
                 this.form.satuan = '';
                 this.form.jumlah = 0;
                 this.form.harga_per_satuan = 0;
+                this.form.berat = 0;
                 this.form.total_harga = 0;
+                this.form.keterangan = '';
                 return;
             }
 
@@ -228,10 +236,10 @@
         },
 
         calculateTotal() {
-            const jumlah = Number(this.form.jumlah) || 0;
+            const berat = Number(this.form.berat) || 0;
             const harga = Number(this.form.harga_per_satuan) || 0;
 
-            this.form.total_harga = jumlah * harga;
+            this.form.total_harga = berat * harga;
         },
 
         save() {
@@ -293,8 +301,10 @@
                                     <th class="p-3 text-left">Satuan</th>
                                     <th class="p-3 text-left">Jumlah</th>
                                     <th class="p-3 text-left">Harga per Satuan</th>
+                                    <th class="p-3 text-left">Berat</th>
                                     <th class="p-3 text-left">Total Harga</th>
                                     <th class="p-3 text-center">Aksi</th>
+                                    <th class="p-3 text-left">Keterangan</th>
                                 </tr>
                             </thead>
 
@@ -328,6 +338,20 @@
                                             <input type="hidden"
                                                 :name="`details[${index}][jumlah]`"
                                                 :value="item.jumlah">
+                                        </td>
+
+                                        <td class="p-3">
+                                            <span x-text="item.berat"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][berat]`"
+                                                :value="item.berat">
+                                        </td>
+
+                                        <td class="p-3">
+                                            <span x-text="item.keterangan"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][keterangan]`"
+                                                :value="item.keterangan">
                                         </td>
 
                                         <td class="p-3">
@@ -478,6 +502,31 @@
                                     type="text"
                                     x-model="form.harga_per_satuan"
                                     readonly
+                                    class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            </div>
+
+                            {{-- Berat --}}
+                            <div class="mb-4">
+                                <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
+                                    Berat
+                                </label>
+
+                                <input
+                                    type="text"
+                                    x-model="form.berat"
+                                    @change="form.total_harga = form.berat * form.harga_per_satuan"
+                                    class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            </div>
+
+                            {{-- Keterangan --}}
+                            <div class="mb-4">
+                                <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
+                                    Keterangan
+                                </label>
+
+                                <input
+                                    type="text"
+                                    x-model="form.keterangan"
                                     class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                             </div>
 

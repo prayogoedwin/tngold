@@ -16,7 +16,9 @@ class PembelianDetail extends Model
         'satuan',
         'jumlah',
         'harga_per_satuan', ////harga beli per jumlah/satuan
-        'total_harga', // total harga = jumlah * harga_per_satuan
+        'berat',
+        'total_harga', // total harga = berat * harga_per_satuan
+        'keterangan',
         'created_by',
         'updated_by',
         'deleted_by',
@@ -123,6 +125,19 @@ class PembelianDetail extends Model
                     'inShowPage' => true,
                 ],
                 [
+                    'name' => 'berat',
+                    'data' => 'berat',
+                    'display_value' => 'berat',
+                    'type' => 'float',
+                    'validation' => 'required|numeric|min:0',
+                    'label' => 'Berat',
+                    'required' => true,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
+                [
                     'name' => 'total_harga',
                     'data' => 'total_harga',
                     'display_value' => 'total_harga',
@@ -130,6 +145,19 @@ class PembelianDetail extends Model
                     'validation' => 'required|integer|min:0',
                     'label' => 'Total Harga',
                     'required' => true,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
+                [
+                    'name' => 'keterangan',
+                    'data' => 'keterangan',
+                    'display_value' => 'keterangan',
+                    'type' => 'text',
+                    'validation' => 'nullable|string|max:255',
+                    'label' => 'Keterangan',
+                    'required' => false,
                     'inTable' => true,
                     'inCreateForm' => true,
                     'inEditForm' => true,
@@ -149,7 +177,9 @@ class PembelianDetail extends Model
             'satuan' => $this->satuan,
             'jumlah' => $this->jumlah,
             'harga_per_satuan' => $this->harga_per_satuan,
+            'berat' => $this->berat,
             'total_harga' => $this->total_harga,
+            'keterangan' => $this->keterangan,
         ];
     }
 
