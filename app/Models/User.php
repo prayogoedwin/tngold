@@ -81,9 +81,9 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class);
     }
 
-    public function rolesOne(): HasOne
+    public function rolesOne()
     {
-        return $this->hasOne(Role::class);
+        return $this->belongsToMany(Role::class)->first();
     }
 
     public function hasRole(string $role): bool
