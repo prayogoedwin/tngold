@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -59,7 +60,7 @@ class User extends Authenticatable
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
-            'roles' => $this->roles(),
+            'roles' => $this->rolesOne(),
         ];
     }
 
@@ -78,6 +79,11 @@ class User extends Authenticatable
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    public function rolesOne(): HasOne
+    {
+        return $this->hasOne(Role::class);
     }
 
     public function hasRole(string $role): bool
