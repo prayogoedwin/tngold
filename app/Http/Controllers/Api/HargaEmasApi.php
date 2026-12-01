@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\HargaEmas\HargaEmas;
+use App\Models\HargaEmas\HargaEmasKadar;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
@@ -147,6 +148,134 @@ class HargaEmasApi extends Controller
     }
 
     #[OA\Get(
+        path: '/harga-emas/cek-harga',
+        operationId: 'cekHargaEmas',
+        summary: 'Get gold price detail',
+        description: 'Retrieves a single gold price along with its latest 20 price history records. Requires the show-harga-emas permission.',
+        tags: ['Harga Emas'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'emas_asal_id',
+                description: 'ID emas asal menurut master',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'kadar_id',
+                description: 'ID kadar menurut master',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Harga Emas detail retrieved successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 1),
+                                new OA\Property(property: 'nama_produk', type: 'string', example: 'Emas Batangan 1 gram'),
+                                new OA\Property(property: 'harga_beli', type: 'number', example: 1250000),
+                                new OA\Property(property: 'harga_jual', type: 'number', example: 1350000),
+                                new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-07-01T00:00:00.000000Z'),
+                                new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', example: '2026-07-01T00:00:00.000000Z')
+                            ]
+                        ),
+                        new OA\Property(
+                            property: 'hargaHistoryData',
+                            type: 'array',
+                            description: 'Latest 20 price history records',
+                            items: new OA\Items(
+                                type: 'object',
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer', example: 100),
+                                    new OA\Property(property: 'harga_emas_id', type: 'integer', example: 1),
+                                    new OA\Property(property: 'harga_beli', type: 'number', example: 1240000),
+                                    new OA\Property(property: 'harga_jual', type: 'number', example: 1340000),
+                                    new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-06-30T00:00:00.000000Z')
+                                ]
+                            )
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission show-harga-emas',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'Harga Emas not found',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'No query results for model [App\\Models\\HargaEmas] 1')
+                    ]
+                )
+            )
+        ]
+    )]
+    public function cekHarga(Request $request)
+    {
+        $validatedData = $request->validate([
+            'emas_asal_id' => ['required', 'string'],
+            'kadar_id' => ['required', 'integer'],
+            'berat' => ['required', 'float'],
+        ]);
+
+        $kadarString = HargaEmasKadar::find($validatedData['kadar_id'])->name ?? '';
+
+        $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['emas_asal_id'])
+            ->where('kadar', $kadarString)
+            ->first();
+
+        if (!$hargaEmas) {
+            return $this->apiResponseError(
+                message: 'Harga Emas not found.',
+                status: 404
+            );
+        }
+
+        $berat = $validatedData['berat'];
+        $totalHarga = $hargaEmas->harga_beli * $berat;
+
+
+        return $this->apiResponseOk(
+            data: [
+                'data' => $hargaEmas->transformed(),
+                'total_harga' => $totalHarga,
+                'berat' => $berat,
+                'waktu_cek' => now()
+            ],
+            message: 'Harga Emas retrieved successfully.'
+        );
+    }
+
+    #[OA\Get(
         path: '/harga-emas/{hargaEmas}',
         operationId: 'getHargaEmasDetail',
         summary: 'Get gold price detail',
@@ -246,6 +375,8 @@ class HargaEmasApi extends Controller
             message: 'Harga Emas retrieved successfully.'
         );
     }
+
+    
 
     #[OA\Post(
         path: '/harga-emas',

@@ -418,9 +418,7 @@ class PembelianApi extends Controller
                 properties: [
                     new OA\Property(property: 'nama_pembeli', type: 'string', example: 'John Doe'),
                     new OA\Property(property: 'no_hp_pembeli', type: 'string', example: '081234567890'),
-                    new OA\Property(property: 'tanggal', type: 'string', example: '2024-06-28'),
                     new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko'),
-                    new OA\Property(property: 'status', type: 'string', example: 'draft/cancelled/completed'),
                     new OA\Property(
                         property: 'details',
                         type: 'array',
@@ -528,6 +526,12 @@ class PembelianApi extends Controller
 
         $user = $request->user();
         $request->merge(['toko_id' => $user->tokos->first()->id]);
+
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+
+        $status = 'completed';
+        $request->merge(['status' => $status]);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
@@ -684,9 +688,7 @@ class PembelianApi extends Controller
                 properties: [
                     new OA\Property(property: 'nama_pembeli', type: 'string', example: 'John Doe'),
                     new OA\Property(property: 'no_hp_pembeli', type: 'string', example: '081234567890'),
-                    new OA\Property(property: 'tanggal', type: 'string', example: '2024-06-28'),
                     new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko'),
-                    new OA\Property(property: 'status', type: 'string', example: 'draft/cancelled/completed'),
                     new OA\Property(
                         property: 'details',
                         type: 'array',
@@ -804,6 +806,12 @@ class PembelianApi extends Controller
     {
         $user = $request->user();
         $request->merge(['toko_id' => $user->tokos->first()->id]);
+
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+
+        $status = 'completed';
+        $request->merge(['status' => $status]);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
