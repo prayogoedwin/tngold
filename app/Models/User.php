@@ -59,7 +59,7 @@ class User extends Authenticatable
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
-            'roles' => $this->roles->map(fn($role) => $role->name),
+            'roles' => $this->roles(),
         ];
     }
 
