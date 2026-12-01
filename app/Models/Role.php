@@ -15,12 +15,24 @@ class Role extends Model
     protected static function booted()
     {
         static::creating(function ($model) {
-            
-
-            //generate slug = snake_case dari name              
-            $model->slug = \Illuminate\Support\Str::snake($model->name);
+            //generate slug = slug dari name              
+            $model->slug = \Illuminate\Support\Str::slug($model->name);
             
         });
+
+        static::updating(function ($model) {
+            //update slug = slug dari name              
+            $model->slug = \Illuminate\Support\Str::slug($model->name);
+        });
+    }
+
+    public function transformed(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+        ];
     }
 
     public function permissions(): BelongsToMany
