@@ -366,7 +366,7 @@
                                 </template>
 
                                 <tr x-show="items.length === 0">
-                                    <td colspan="7" class="p-5 text-center text-gray-500">
+                                    <td colspan="9" class="p-5 text-center text-gray-500">
                                         Belum ada detail pembelian.
                                     </td>
                                 </tr>
@@ -375,7 +375,7 @@
                             {{-- Grand Total --}}
                             <tfoot class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
-                                    <td colspan="5" class="p-3 text-right font-semibold">
+                                    <td colspan="7" class="p-3 text-right font-semibold">
                                         Grand Total
                                     </td>
                                     <td class="p-3 font-bold text-blue-600">

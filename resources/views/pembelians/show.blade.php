@@ -149,7 +149,7 @@
                         <tfoot class="bg-gray-50 dark:bg-gray-700">
                             <tr class="font-semibold text-gray-900 dark:text-white">
                                 <td class="px-4 py-3 text-right" colspan="4">Total:</td>
-                                <td class="px-4 py-3 text-center">{{ number_format($pembelian->details->sum('berat'), 0) }}</td>
+                                <td class="px-4 py-3 text-center">{{ $pembelian->totalBerat() }}</td>
                                 <td class="px-4 py-3 text-center font-bold">
                                     Rp {{ number_format($pembelian->totalHarga(), 0, ',', '.') }}
                                 </td>
