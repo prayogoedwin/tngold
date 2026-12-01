@@ -225,7 +225,7 @@ class Pembelian extends Model
 
     public function totalBerat()
     {
-        return (float) $this->details()->sum('jumlah');
+        return (float) $this->details()->sum('berat');
     }
 
     public function getCountDetailString()
