@@ -27,7 +27,7 @@ Route::prefix('pembelian')->group(function () {
         Route::get('harga-emas', [HargaEmasApi::class, 'index'])->middleware('permission:view-pembelians');
         Route::post('harga-emas', [HargaEmasApi::class, 'store'])->middleware('permission:create-pembelians');
 
-        Route::post('harga-emas/cek-harga', [HargaEmasApi::class, 'cekHarga'])->middleware('permission:view-pembelians');
+        Route::get('harga-emas/cek-harga', [HargaEmasApi::class, 'cekHarga'])->middleware('permission:view-pembelians');
 
         // - harga terkini kasih masing2 dari produk
         Route::get('harga-emas/{hargaEmas}', [HargaEmasApi::class, 'show'])->middleware('permission:show-pembelians');
@@ -97,6 +97,9 @@ Route::prefix('internal')->group(function () {
         //resource hargaemas
         Route::get('harga-emas', [HargaEmasApi::class, 'index'])->middleware('permission:view-harga-emas');
         Route::post('harga-emas', [HargaEmasApi::class, 'store'])->middleware('permission:create-harga-emas');
+
+        Route::get('harga-emas/cek-harga', [HargaEmasApi::class, 'cekHarga'])->middleware('permission:view-pembelians');
+
 
         // - harga terkini kasih masing2 dari produk
         Route::get('harga-emas/{hargaEmas}', [HargaEmasApi::class, 'show'])->middleware('permission:show-harga-emas');

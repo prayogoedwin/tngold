@@ -127,7 +127,6 @@ class HargaEmasApi extends Controller
                         $q->where('name', 'like', "%{$searchQuery}%");
                     });
             });
-            
         }
         $hargaEmas = $hargaEmas->paginate($per_page, ['*'], 'page', $page);
 
@@ -168,6 +167,13 @@ class HargaEmasApi extends Controller
                 in: 'query',
                 required: true,
                 schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'berat',
+                description: 'Berat emas',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(type: 'number', example: 1.5)
             )
         ],
         responses: [
@@ -244,7 +250,7 @@ class HargaEmasApi extends Controller
         $validatedData = $request->validate([
             'emas_asal_id' => ['required', 'string'],
             'kadar_id' => ['required', 'integer'],
-            'berat' => ['required', 'float'],
+            'berat' => ['required', 'numeric'],
         ]);
 
         $kadarString = HargaEmasKadar::find($validatedData['kadar_id'])->name ?? '';
@@ -376,7 +382,7 @@ class HargaEmasApi extends Controller
         );
     }
 
-    
+
 
     #[OA\Post(
         path: '/harga-emas',
