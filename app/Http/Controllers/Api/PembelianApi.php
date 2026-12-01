@@ -416,7 +416,6 @@ class PembelianApi extends Controller
                 type: 'object',
                 required: ['toko_id', 'details'],
                 properties: [
-                    new OA\Property(property: 'toko_id', type: 'integer', example: 1),
                     new OA\Property(property: 'nama_pembeli', type: 'string', example: 'John Doe'),
                     new OA\Property(property: 'no_hp_pembeli', type: 'string', example: '081234567890'),
                     new OA\Property(property: 'tanggal', type: 'string', example: '2024-06-28'),
@@ -433,9 +432,11 @@ class PembelianApi extends Controller
                                 new OA\Property(property: 'emas_asal', type: 'string', example: 'Perhiasan bekas'),
                                 new OA\Property(property: 'kadar', type: 'string', example: '24K'),
                                 new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
-                                new OA\Property(property: 'jumlah', type: 'number', example: 10),
+                                new OA\Property(property: 'jumlah', type: 'number', example: 1),
                                 new OA\Property(property: 'harga_per_satuan', type: 'number', example: 1250000),
-                                new OA\Property(property: 'total_harga', type: 'number', example: 12500000)
+                                new OA\Property(property: 'berat', type: 'number', example: 1),
+                                new OA\Property(property: 'total_harga', type: 'number', example: 12500000),
+                                new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko')
                             ]
                         )
                     )
@@ -681,7 +682,6 @@ class PembelianApi extends Controller
                 type: 'object',
                 required: ['toko_id', 'details'],
                 properties: [
-                    new OA\Property(property: 'toko_id', type: 'integer', example: 1),
                     new OA\Property(property: 'nama_pembeli', type: 'string', example: 'John Doe'),
                     new OA\Property(property: 'no_hp_pembeli', type: 'string', example: '081234567890'),
                     new OA\Property(property: 'tanggal', type: 'string', example: '2024-06-28'),
@@ -698,9 +698,11 @@ class PembelianApi extends Controller
                                 new OA\Property(property: 'emas_asal', type: 'string', example: 'Perhiasan bekas'),
                                 new OA\Property(property: 'kadar', type: 'string', example: '24K'),
                                 new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
-                                new OA\Property(property: 'jumlah', type: 'number', example: 10),
+                                new OA\Property(property: 'jumlah', type: 'number', example: 1),
                                 new OA\Property(property: 'harga_per_satuan', type: 'number', example: 1250000),
-                                new OA\Property(property: 'total_harga', type: 'number', example: 12500000)
+                                new OA\Property(property: 'berat', type: 'number', example: 1),
+                                new OA\Property(property: 'total_harga', type: 'number', example: 12500000),
+                                new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko')
                             ]
                         )
                     )
