@@ -279,7 +279,9 @@
                                     <th class="p-3 text-left">Satuan</th>
                                     <th class="p-3 text-left">Jumlah</th>
                                     <th class="p-3 text-left">Harga per Satuan</th>
+                                    <th class="p-3 text-left">Berat</th>
                                     <th class="p-3 text-left">Total Harga</th>
+                                    <th class="p-3 text-left">Keterangan</th>
                                     <th class="p-3 text-center">Aksi</th>
                                 </tr>
                             </thead>

@@ -118,7 +118,7 @@
                                 <th class="px-4 py-3 text-center">Kadar</th>
                                 <th class="px-4 py-3 text-center">Satuan</th>
                                 <th class="px-4 py-3 text-center">Harga Per Satuan</th>
-                                <th class="px-4 py-3 text-center">Jumlah</th>
+                                <th class="px-4 py-3 text-center">Berat</th>
                                 <th class="px-4 py-3 text-center">Sub Total</th>
                             </tr>
                         </thead>
@@ -138,7 +138,7 @@
                                     Rp {{ number_format($detail->harga_per_satuan, 0, ',', '.') }}
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    {{ $detail->jumlah }}
+                                    {{ $detail->berat }}
                                 </td>
                                 <td class="px-4 py-3 text-center font-semibold text-gray-900 dark:text-white">
                                     Rp {{ number_format($detail->total_harga, 0, ',', '.') }}

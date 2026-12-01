@@ -229,6 +229,7 @@
 
             this.form.emas_asal = data.emas_asal;
             this.form.kadar = data.kadar;
+            this.form.jumlah = data.jumlah;
             this.form.satuan = data.satuan;
             this.form.harga_per_satuan = data.harga_per_satuan;
 
@@ -488,7 +489,7 @@
                                 <input
                                     type="text"
                                     x-model="form.jumlah"
-                                    @change="form.total_harga = form.jumlah * form.harga_per_satuan"
+                                    readonly
                                     class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                             </div>
 
