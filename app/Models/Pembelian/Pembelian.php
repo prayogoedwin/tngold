@@ -194,6 +194,7 @@ class Pembelian extends Model
             'keterangan' => $this->keterangan,
             'admin_can_edit' => $this->admin_can_edit,
             'total_harga' => $this->totalHarga(),
+            'total_berat' => $this->totalBerat(),
             'created_at' => $this->created_at,
             'created_by' => $this->created_by,
             'updated_at' => $this->updated_at,
@@ -208,12 +209,12 @@ class Pembelian extends Model
 
     public function totalHarga()
     {
-        return (double) $this->details()->sum('total_harga');
+        return (float) $this->details()->sum('total_harga');
     }
 
     public function totalBerat()
     {
-        return $this->details()->sum('jumlah');
+        return (float) $this->details()->sum('jumlah');
     }
 
     public function getCountDetailString()
