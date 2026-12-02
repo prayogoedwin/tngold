@@ -539,7 +539,7 @@ class PembelianApi extends Controller
             'toko_id' => ['required', 'exists:tokos,id'],
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal_id' => ['required', 'string'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
             
             'details.*.berat' => ['required', 'numeric'],
