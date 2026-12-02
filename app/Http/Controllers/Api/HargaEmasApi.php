@@ -122,8 +122,10 @@ class HargaEmasApi extends Controller
                 $query->where('name', 'like', "%{$searchQuery}%")
                     ->orWhere('sumber', 'like', "%{$searchQuery}%")
                     ->orWhere('keterangan', 'like', "%{$searchQuery}%")
-                    ->orWhere('kadar', 'like', "%{$searchQuery}%")
                     ->orWhereHas('emasAsal', function ($q) use ($searchQuery) {
+                        $q->where('name', 'like', "%{$searchQuery}%");
+                    })
+                    ->orWhereHas('kadar', function ($q) use ($searchQuery) {
                         $q->where('name', 'like', "%{$searchQuery}%");
                     });
             });
