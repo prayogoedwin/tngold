@@ -222,13 +222,13 @@ class Transaksi extends Model
     public function transaksiMasuk()
     {
         // yang type nya 'IN'
-        return $this->where('type', 'IN');
+        return $this->where('transaksi_tipe_id', 1);
     }
 
     public function transaksiKeluar()
     {
         // yang type nya 'OUT'
-        return $this->where('type', 'OUT');
+        return $this->where('transaksi_tipe_id', 2);
     }
 
     public function currentSaldo(int $tokoId)
