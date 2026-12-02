@@ -564,7 +564,7 @@ class PembelianApi extends Controller
         for ($i = 0; $i < count($validatedData['details']); $i++) {
             $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
                 ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
-                ->first();
+                ->firstOrFail();
 
             if ($hargaEmas) {
                 $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
