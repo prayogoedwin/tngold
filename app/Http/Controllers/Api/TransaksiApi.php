@@ -499,6 +499,16 @@ class TransaksiApi extends Controller
                 status: 422
             );
         }
+        //jika type transaksi adalah OUT, pastikan nominal tidak melebihi saldo saat ini
+        if ($validatedData['type'] === 'OUT') {
+            $currentSaldo = (new Transaksi())->currentSaldo($validatedData['toko_id']);
+            if ($validatedData['nominal'] > $currentSaldo) {
+                return $this->apiResponseError(
+                    message: 'Nominal transaksi melebihi saldo yang tersedia.',
+                    status: 422
+                );
+            }
+        }
 
 
         $transaksi = Transaksi::create($validatedData);
@@ -526,6 +536,16 @@ class TransaksiApi extends Controller
                 message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
                 status: 422
             );
+        }
+        //jika type transaksi adalah OUT, pastikan nominal tidak melebihi saldo saat ini
+        if ($validatedData['type'] === 'OUT') {
+            $currentSaldo = (new Transaksi())->currentSaldo($validatedData['toko_id']);
+            if ($validatedData['nominal'] > $currentSaldo) {
+                return $this->apiResponseError(
+                    message: 'Nominal transaksi melebihi saldo yang tersedia.',
+                    status: 422
+                );
+            }
         }
 
 
