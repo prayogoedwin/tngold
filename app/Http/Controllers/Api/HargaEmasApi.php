@@ -266,7 +266,7 @@ class HargaEmasApi extends Controller
             );
         }
 
-        $berat = $validatedData['berat'];
+        $berat = (float) $validatedData['berat'];
         $totalHarga = $hargaEmas->harga_beli * $berat;
 
 
