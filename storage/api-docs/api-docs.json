@@ -7,12 +7,614 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000/",
-            "description": "API Server"
+            "url": "http://127.0.0.1:8000/api/pembelian/",
+            "description": "Pembelian API Server"
+        },
+        {
+            "url": "http://127.0.0.1:8000/api/internal/",
+            "description": "Internal API Server"
         }
     ],
     "paths": {
-        "/api/login": {
+        "/app-versions": {
+            "get": {
+                "tags": [
+                    "App Versions"
+                ],
+                "summary": "Get list of app versions",
+                "description": "Retrieves all app version data.",
+                "operationId": "getAppVersionList",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "App Versions retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "App Versions retrieved successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "version": {
+                                                        "type": "string",
+                                                        "example": "1.0.0"
+                                                    },
+                                                    "release_date": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-07-01T00:00:00.000000Z"
+                                                    },
+                                                    "changelog": {
+                                                        "type": "string",
+                                                        "example": "Initial release."
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-07-01T00:00:00.000000Z"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-07-01T00:00:00.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-app-versions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "App Versions"
+                ],
+                "summary": "Create app version",
+                "description": "Creates a new app version record. Requires the create-app-versions permission.",
+                "operationId": "createAppVersion",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "tipe",
+                                    "tipe_version",
+                                    "version",
+                                    "release_at"
+                                ],
+                                "properties": {
+                                    "tipe": {
+                                        "type": "string",
+                                        "example": "iOS"
+                                    },
+                                    "tipe_version": {
+                                        "type": "string",
+                                        "example": "1.0.0"
+                                    },
+                                    "version": {
+                                        "type": "string",
+                                        "example": "1.0.0"
+                                    },
+                                    "release_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-06-01"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "App version created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "App version created successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "version": {
+                                                    "type": "string",
+                                                    "example": "1.0.0"
+                                                },
+                                                "platform": {
+                                                    "type": "string",
+                                                    "example": "iOS"
+                                                },
+                                                "release_date": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2024-06-01"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission create-app-versions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The version field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "version": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The version field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/app-versions/{appVersion}": {
+            "get": {
+                "tags": [
+                    "App Versions"
+                ],
+                "summary": "Get app version detail",
+                "description": "Retrieves a single app version along with its latest 20 price history records. Requires the show-app-versions permission.",
+                "operationId": "getAppVersionDetail",
+                "parameters": [
+                    {
+                        "name": "appVersion",
+                        "in": "path",
+                        "description": "ID of the app version",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "App version detail retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "version": {
+                                                    "type": "string",
+                                                    "example": "1.0.0"
+                                                },
+                                                "release_date": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-01T00:00:00.000000Z"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-01T00:00:00.000000Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-01T00:00:00.000000Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission show-app-versions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "App version not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\AppVersion] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "App Versions"
+                ],
+                "summary": "Update app version",
+                "description": "Updates an existing app version record. Requires the update-app-versions permission.",
+                "operationId": "updateAppVersion",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id",
+                                    "tipe",
+                                    "tipe_version",
+                                    "version",
+                                    "release_at"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "tipe": {
+                                        "type": "string",
+                                        "example": "iOS"
+                                    },
+                                    "tipe_version": {
+                                        "type": "string",
+                                        "example": "1.0.0"
+                                    },
+                                    "version": {
+                                        "type": "string",
+                                        "example": "1.0.0"
+                                    },
+                                    "release_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2024-06-01"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "App version updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "App version updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "version": {
+                                                    "type": "string",
+                                                    "example": "1.0.0"
+                                                },
+                                                "tipe": {
+                                                    "type": "string",
+                                                    "example": "iOS"
+                                                },
+                                                "release_at": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2024-06-01"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission update-app-versions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The version field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "version": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The version field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "App Versions"
+                ],
+                "summary": "Delete app version",
+                "description": "Deletes an existing app version record. Requires the delete-app-versions permission.",
+                "operationId": "deleteAppVersion",
+                "parameters": [
+                    {
+                        "name": "appVersion",
+                        "in": "path",
+                        "description": "ID of the app version to delete",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "App version deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "App Version deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission delete-app-versions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/login": {
             "post": {
                 "tags": [
                     "Authentication"
@@ -122,7 +724,7 @@
                 }
             }
         },
-        "/api/logout": {
+        "/logout": {
             "post": {
                 "tags": [
                     "Authentication"
@@ -171,7 +773,7 @@
                 ]
             }
         },
-        "/api/harga-emas": {
+        "/harga-emas": {
             "get": {
                 "tags": [
                     "Harga Emas"
@@ -179,6 +781,48 @@
                 "summary": "Get list of gold prices",
                 "description": "Retrieves all gold price data. Requires the view-harga-emas permission.",
                 "operationId": "getHargaEmasList",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Emas Batangan"
+                        }
+                    },
+                    {
+                        "name": "kategori",
+                        "in": "query",
+                        "description": "Filter by kategori",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Harga Emas retrieved successfully",
@@ -429,7 +1073,177 @@
                 ]
             }
         },
-        "/api/harga-emas/{hargaEmas}": {
+        "/harga-emas/cek-harga": {
+            "get": {
+                "tags": [
+                    "Harga Emas"
+                ],
+                "summary": "Get gold price detail",
+                "description": "Retrieves a single gold price along with its latest 20 price history records. Requires the show-harga-emas permission.",
+                "operationId": "cekHargaEmas",
+                "parameters": [
+                    {
+                        "name": "emas_asal_id",
+                        "in": "query",
+                        "description": "ID emas asal menurut master",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "kadar_id",
+                        "in": "query",
+                        "description": "ID kadar menurut master",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "berat",
+                        "in": "query",
+                        "description": "Berat emas",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "example": 1.5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Harga Emas detail retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama_produk": {
+                                                    "type": "string",
+                                                    "example": "Emas Batangan 1 gram"
+                                                },
+                                                "harga_beli": {
+                                                    "type": "number",
+                                                    "example": 1250000
+                                                },
+                                                "harga_jual": {
+                                                    "type": "number",
+                                                    "example": 1350000
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-01T00:00:00.000000Z"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-01T00:00:00.000000Z"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "hargaHistoryData": {
+                                            "description": "Latest 20 price history records",
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 100
+                                                    },
+                                                    "harga_emas_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "harga_beli": {
+                                                        "type": "number",
+                                                        "example": 1240000
+                                                    },
+                                                    "harga_jual": {
+                                                        "type": "number",
+                                                        "example": 1340000
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-06-30T00:00:00.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission show-harga-emas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Harga Emas not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\HargaEmas] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/harga-emas/{hargaEmas}": {
             "get": {
                 "tags": [
                     "Harga Emas"
@@ -867,7 +1681,268 @@
                 ]
             }
         },
-        "/api/pembelians": {
+        "/emas-asals": {
+            "get": {
+                "tags": [
+                    "Master"
+                ],
+                "summary": "Get list of Emas Asal",
+                "description": "Retrieves all Emas Asal. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.",
+                "operationId": "getEmasAsalList",
+                "responses": {
+                    "200": {
+                        "description": "Stores retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Toko Emas Sejahtera"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "TK-001",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "Jl. Pemuda No. 10, Semarang",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "081234567890",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-emas-asal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/kadars": {
+            "get": {
+                "tags": [
+                    "Master"
+                ],
+                "summary": "Get list of Kadar",
+                "description": "Retrieves all Kadar. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.",
+                "operationId": "getKadarList",
+                "responses": {
+                    "200": {
+                        "description": "Kadars retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "24K"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "24K",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-emas-asal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/tipetransaksis": {
+            "get": {
+                "tags": [
+                    "Master"
+                ],
+                "summary": "Get list of Tipe Transaksi",
+                "description": "Retrieves all Tipe Transaksi. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.",
+                "operationId": "getTipeTransaksiList",
+                "responses": {
+                    "200": {
+                        "description": "Tipe Transaksis retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "24K"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "24K",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-emas-asal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/pembelians": {
             "get": {
                 "tags": [
                     "Pembelian"
@@ -875,6 +1950,38 @@
                 "summary": "Get list of purchases",
                 "description": "Retrieves all purchase records. Requires the view-pembelians permission.",
                 "operationId": "getPembelianList",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Pembelian retrieved successfully",
@@ -978,10 +2085,6 @@
                                     "details"
                                 ],
                                 "properties": {
-                                    "toko_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
                                     "nama_pembeli": {
                                         "type": "string",
                                         "example": "John Doe"
@@ -990,53 +2093,34 @@
                                         "type": "string",
                                         "example": "081234567890"
                                     },
-                                    "tanggal": {
-                                        "type": "string",
-                                        "example": "2024-06-28"
-                                    },
                                     "keterangan": {
                                         "type": "string",
                                         "example": "Pembelian untuk keperluan toko"
-                                    },
-                                    "status": {
-                                        "type": "string",
-                                        "example": "draft/cancelled/completed"
                                     },
                                     "details": {
                                         "type": "array",
                                         "items": {
                                             "required": [
-                                                "emas_asal",
-                                                "kadar",
-                                                "satuan",
-                                                "jumlah",
-                                                "harga_per_satuan",
-                                                "total_harga"
+                                                "emas_asal_id",
+                                                "kadar_id",
+                                                "berat"
                                             ],
                                             "properties": {
-                                                "emas_asal": {
+                                                "emas_asal_id": {
                                                     "type": "string",
-                                                    "example": "Perhiasan bekas"
+                                                    "example": "1"
                                                 },
-                                                "kadar": {
+                                                "kadar_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "berat": {
+                                                    "type": "number",
+                                                    "example": 1
+                                                },
+                                                "keterangan": {
                                                     "type": "string",
-                                                    "example": "24K"
-                                                },
-                                                "satuan": {
-                                                    "type": "string",
-                                                    "example": "gram"
-                                                },
-                                                "jumlah": {
-                                                    "type": "number",
-                                                    "example": 10
-                                                },
-                                                "harga_per_satuan": {
-                                                    "type": "number",
-                                                    "example": 1250000
-                                                },
-                                                "total_harga": {
-                                                    "type": "number",
-                                                    "example": 12500000
+                                                    "example": "Pembelian untuk keperluan toko"
                                                 }
                                             },
                                             "type": "object"
@@ -1078,19 +2162,15 @@
                                                                 "type": "integer",
                                                                 "example": 1
                                                             },
-                                                            "emas_asal": {
-                                                                "type": "string",
-                                                                "example": "Perhiasan bekas"
+                                                            "emas_asal_id": {
+                                                                "type": "integer",
+                                                                "example": 1
                                                             },
-                                                            "kadar": {
-                                                                "type": "string",
-                                                                "example": "24K"
+                                                            "kadar_id": {
+                                                                "type": "integer",
+                                                                "example": 1
                                                             },
-                                                            "satuan": {
-                                                                "type": "string",
-                                                                "example": "gram"
-                                                            },
-                                                            "jumlah": {
+                                                            "berat": {
                                                                 "type": "number",
                                                                 "example": 10
                                                             },
@@ -1193,7 +2273,100 @@
                 ]
             }
         },
-        "/api/pembelians/{pembelian}": {
+        "/pembelians/total-nominal": {
+            "get": {
+                "tags": [
+                    "Pembelian"
+                ],
+                "summary": "Get total nominal pembelian",
+                "description": "Retrieves the total nominal of pembelian for a specific store. Requires the view-transaksis permission.",
+                "operationId": "getTotalNominalPembelian",
+                "responses": {
+                    "200": {
+                        "description": "Total nominal pembelian retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "total_nominal_pembelian": {
+                                            "type": "number",
+                                            "example": 15000000
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-transaksis",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The selected toko id is invalid."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "toko_id": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The selected toko id is invalid."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/pembelians/{pembelian}": {
             "get": {
                 "tags": [
                     "Pembelian"
@@ -1412,10 +2585,6 @@
                                     "details"
                                 ],
                                 "properties": {
-                                    "toko_id": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
                                     "nama_pembeli": {
                                         "type": "string",
                                         "example": "John Doe"
@@ -1424,17 +2593,9 @@
                                         "type": "string",
                                         "example": "081234567890"
                                     },
-                                    "tanggal": {
-                                        "type": "string",
-                                        "example": "2024-06-28"
-                                    },
                                     "keterangan": {
                                         "type": "string",
                                         "example": "Pembelian untuk keperluan toko"
-                                    },
-                                    "status": {
-                                        "type": "string",
-                                        "example": "draft/cancelled/completed"
                                     },
                                     "details": {
                                         "type": "array",
@@ -1462,15 +2623,23 @@
                                                 },
                                                 "jumlah": {
                                                     "type": "number",
-                                                    "example": 10
+                                                    "example": 1
                                                 },
                                                 "harga_per_satuan": {
                                                     "type": "number",
                                                     "example": 1250000
                                                 },
+                                                "berat": {
+                                                    "type": "number",
+                                                    "example": 1
+                                                },
                                                 "total_harga": {
                                                     "type": "number",
                                                     "example": 12500000
+                                                },
+                                                "keterangan": {
+                                                    "type": "string",
+                                                    "example": "Pembelian untuk keperluan toko"
                                                 }
                                             },
                                             "type": "object"
@@ -1738,7 +2907,644 @@
                 ]
             }
         },
-        "/api/transaksis": {
+        "/tokos": {
+            "get": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Get list of stores",
+                "description": "Retrieves all stores. The response is a plain array without a message or data wrapper. Requires the view-tokos permission.",
+                "operationId": "getTokoList",
+                "responses": {
+                    "200": {
+                        "description": "Stores retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Toko Emas Sejahtera"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "TK-001",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "Jl. Pemuda No. 10, Semarang",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "081234567890",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Create store",
+                "description": "Creates a new store. Requires the create-tokos permission.",
+                "operationId": "createToko",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Toko Emas Sejahtera",
+                                        "maxLength": 255
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "TK-001",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Pemuda No. 10, Semarang",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Toko created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Toko created successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pemuda No. 10, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081234567890",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission create-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The name field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/tokos/{toko}": {
+            "get": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Get store detail",
+                "description": "Retrieves a single store by its ID. Requires the show-tokos permission.",
+                "operationId": "getTokoDetail",
+                "parameters": [
+                    {
+                        "name": "toko",
+                        "in": "path",
+                        "description": "ID of the store",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Store retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pemuda No. 10, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081234567890",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission show-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Toko not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Toko] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Update store",
+                "description": "Updates an existing store. Requires the edit-tokos permission.",
+                "operationId": "updateToko",
+                "parameters": [
+                    {
+                        "name": "toko",
+                        "in": "path",
+                        "description": "ID of the store",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Toko Emas Sejahtera Baru",
+                                        "maxLength": 255
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "TK-001",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Pandanaran No. 5, Semarang",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "081298765432",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Toko updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Toko updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera Baru"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pandanaran No. 5, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081298765432",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission edit-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Toko not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Toko] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The name field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Delete store",
+                "description": "Soft deletes a store (the record is kept with a deleted_at timestamp). Requires the delete-tokos permission.",
+                "operationId": "deleteToko",
+                "parameters": [
+                    {
+                        "name": "toko",
+                        "in": "path",
+                        "description": "ID of the store",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Toko deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Toko deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission delete-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Toko not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Toko] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/transaksis": {
             "get": {
                 "tags": [
                     "Transaksi"
@@ -1748,13 +3554,43 @@
                 "operationId": "getTransaksiList",
                 "parameters": [
                     {
-                        "name": "toko_id",
+                        "name": "per_page",
                         "in": "query",
-                        "description": "ID of the store",
-                        "required": true,
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
                         "schema": {
                             "type": "integer",
                             "example": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Emas Batangan"
+                        }
+                    },
+                    {
+                        "name": "tipe",
+                        "in": "query",
+                        "description": "Filter by transaksi tipe",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "IN"
                         }
                     }
                 ],
@@ -1783,7 +3619,7 @@
                                                     },
                                                     "tipe": {
                                                         "type": "string",
-                                                        "example": "masuk"
+                                                        "example": "IN"
                                                     },
                                                     "nominal": {
                                                         "type": "number",
@@ -1894,7 +3730,9 @@
                             "schema": {
                                 "required": [
                                     "toko_id",
-                                    "tipe",
+                                    "transaksi_kategori_id",
+                                    "type",
+                                    "tanggal",
                                     "nominal"
                                 ],
                                 "properties": {
@@ -1902,9 +3740,17 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "tipe": {
+                                    "transaksi_kategori_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "type": {
                                         "type": "string",
-                                        "example": "masuk"
+                                        "example": "IN"
+                                    },
+                                    "tanggal": {
+                                        "type": "string",
+                                        "example": "2024-06-28"
                                     },
                                     "nominal": {
                                         "type": "number",
@@ -1942,9 +3788,17 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "tipe": {
+                                                "transaksi_kategori_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "type": {
                                                     "type": "string",
-                                                    "example": "masuk"
+                                                    "example": "IN"
+                                                },
+                                                "tanggal": {
+                                                    "type": "string",
+                                                    "example": "2024-06-28"
                                                 },
                                                 "nominal": {
                                                     "type": "number",
@@ -2041,7 +3895,7 @@
                 ]
             }
         },
-        "/api/transaksis/current-saldo": {
+        "/transaksis/current-saldo": {
             "get": {
                 "tags": [
                     "Transaksi"
@@ -2049,18 +3903,6 @@
                 "summary": "Get current balance",
                 "description": "Retrieves the current balance (saldo) of a specific store. Requires the view-transaksis permission.",
                 "operationId": "getTransaksiCurrentSaldo",
-                "parameters": [
-                    {
-                        "name": "toko_id",
-                        "in": "query",
-                        "description": "ID of the store",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "Current saldo retrieved successfully",
@@ -2146,217 +3988,7 @@
                 ]
             }
         },
-        "/api/transaksis/total-nominal-transaksi-masuk": {
-            "get": {
-                "tags": [
-                    "Transaksi"
-                ],
-                "summary": "Get total incoming transaction amount",
-                "description": "Retrieves the total nominal of incoming transactions for a specific store. Requires the view-transaksis permission.",
-                "operationId": "getTotalNominalTransaksiMasuk",
-                "parameters": [
-                    {
-                        "name": "toko_id",
-                        "in": "query",
-                        "description": "ID of the store",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Total incoming transaction amount retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "total_nominal_transaksi_masuk": {
-                                            "type": "number",
-                                            "example": 25000000
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthenticated."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden - missing permission view-transaksis",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Forbidden"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The selected toko id is invalid."
-                                        },
-                                        "errors": {
-                                            "properties": {
-                                                "toko_id": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string",
-                                                        "example": "The selected toko id is invalid."
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/transaksis/total-nominal-transaksi-keluar": {
-            "get": {
-                "tags": [
-                    "Transaksi"
-                ],
-                "summary": "Get total outgoing transaction amount",
-                "description": "Retrieves the total nominal of outgoing transactions for a specific store. Requires the view-transaksis permission.",
-                "operationId": "getTotalNominalTransaksiKeluar",
-                "parameters": [
-                    {
-                        "name": "toko_id",
-                        "in": "query",
-                        "description": "ID of the store",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Total outgoing transaction amount retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "total_nominal_transaksi_keluar": {
-                                            "type": "number",
-                                            "example": 10000000
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Unauthenticated."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden - missing permission view-transaksis",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Forbidden"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The selected toko id is invalid."
-                                        },
-                                        "errors": {
-                                            "properties": {
-                                                "toko_id": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string",
-                                                        "example": "The selected toko id is invalid."
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/transaksis/{transaksi}": {
+        "/transaksis/{transaksi}": {
             "get": {
                 "tags": [
                     "Transaksi"
@@ -2399,7 +4031,7 @@
                                                 },
                                                 "tipe": {
                                                     "type": "string",
-                                                    "example": "masuk"
+                                                    "example": "IN"
                                                 },
                                                 "nominal": {
                                                     "type": "number",
@@ -2509,7 +4141,9 @@
                             "schema": {
                                 "required": [
                                     "toko_id",
-                                    "tipe",
+                                    "transaksi_kategori_id",
+                                    "type",
+                                    "tanggal",
                                     "nominal"
                                 ],
                                 "properties": {
@@ -2517,9 +4151,17 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "tipe": {
+                                    "transaksi_kategori_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "type": {
                                         "type": "string",
                                         "example": "keluar"
+                                    },
+                                    "tanggal": {
+                                        "type": "string",
+                                        "example": "2024-06-28"
                                     },
                                     "nominal": {
                                         "type": "number",
@@ -2557,9 +4199,17 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "tipe": {
+                                                "transaksi_kategori_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "type": {
                                                     "type": "string",
                                                     "example": "keluar"
+                                                },
+                                                "tanggal": {
+                                                    "type": "string",
+                                                    "example": "2024-06-28"
                                                 },
                                                 "nominal": {
                                                     "type": "number",
@@ -2763,7 +4413,639 @@
                 ]
             }
         },
-        "/api/users": {
+        "/transaksi-kategoris": {
+            "get": {
+                "tags": [
+                    "Transaksi Kategori"
+                ],
+                "summary": "Get list of transaction categories",
+                "description": "Retrieves all transaction categories. The response is a plain array without a message or data wrapper. Requires the view-transaksi-kategoris permission.",
+                "operationId": "getTransaksiKategoriList",
+                "responses": {
+                    "200": {
+                        "description": "Stores retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Toko Emas Sejahtera"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "TK-001",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "Jl. Pemuda No. 10, Semarang",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "081234567890",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-tokos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Transaksi Kategori"
+                ],
+                "summary": "Create transaction category",
+                "description": "Creates a new transaction category. Requires the create-transaksi-kategoris permission.",
+                "operationId": "createTransaksiKategori",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Toko Emas Sejahtera",
+                                        "maxLength": 255
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "TK-001",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Pemuda No. 10, Semarang",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transaction category created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transaction category created successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pemuda No. 10, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081234567890",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission create-transaksi-kategoris",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The name field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/transaksi-kategoris/{transaksiKategori}": {
+            "get": {
+                "tags": [
+                    "Transaksi Kategori"
+                ],
+                "summary": "Get transaction category detail",
+                "description": "Retrieves a single transaction category by its ID. Requires the show-transaksi-kategoris permission.",
+                "operationId": "getTransaksiKategoriDetail",
+                "parameters": [
+                    {
+                        "name": "transaksiKategori",
+                        "in": "path",
+                        "description": "ID of the transaction category",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transaction category retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Kategori Transaksi 1"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "KT-001",
+                                                    "nullable": true
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "Deskripsi kategori transaksi 1",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission show-transaksi-kategoris",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Transaction category not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\TransaksiKategori] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Transaksi Kategori"
+                ],
+                "summary": "Update transaction category",
+                "description": "Updates an existing transaction category. Requires the edit-transaksi-kategoris permission.",
+                "operationId": "updateTransaksiKategori",
+                "parameters": [
+                    {
+                        "name": "transaksiKategori",
+                        "in": "path",
+                        "description": "ID of the transaction category",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Toko Emas Sejahtera Baru",
+                                        "maxLength": 255
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "TK-001",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Pandanaran No. 5, Semarang",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "081298765432",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transaction category updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transaction category updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera Baru"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pandanaran No. 5, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081298765432",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission edit-transaksi-kategoris",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Transaction category not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\TransaksiKategori] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The name field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Transaksi Kategori"
+                ],
+                "summary": "Delete transaction category",
+                "description": "Soft deletes a transaction category (the record is kept with a deleted_at timestamp). Requires the delete-transaksi-kategoris permission.",
+                "operationId": "deleteTransaksiKategori",
+                "parameters": [
+                    {
+                        "name": "transaksiKategori",
+                        "in": "path",
+                        "description": "ID of the transaction category",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transaction category deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transaction category deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission delete-transaksi-kategoris",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Transaction category not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\TransaksiKategori] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/users": {
             "get": {
                 "tags": [
                     "User Management"
@@ -2861,7 +5143,7 @@
                                                 },
                                                 "first_page_url": {
                                                     "type": "string",
-                                                    "example": "http://localhost/api/users?page=1"
+                                                    "example": "http://localhost/users?page=1"
                                                 },
                                                 "from": {
                                                     "type": "integer",
@@ -2873,16 +5155,16 @@
                                                 },
                                                 "last_page_url": {
                                                     "type": "string",
-                                                    "example": "http://localhost/api/users?page=3"
+                                                    "example": "http://localhost/users?page=3"
                                                 },
                                                 "next_page_url": {
                                                     "type": "string",
-                                                    "example": "http://localhost/api/users?page=2",
+                                                    "example": "http://localhost/users?page=2",
                                                     "nullable": true
                                                 },
                                                 "path": {
                                                     "type": "string",
-                                                    "example": "http://localhost/api/users"
+                                                    "example": "http://localhost/users"
                                                 },
                                                 "per_page": {
                                                     "type": "integer",
@@ -2950,7 +5232,7 @@
                 ]
             }
         },
-        "/api/me": {
+        "/me": {
             "get": {
                 "tags": [
                     "User Management"
@@ -3050,7 +5332,7 @@
                 ]
             }
         },
-        "/api/update-password": {
+        "/update-password": {
             "post": {
                 "tags": [
                     "User Management"
@@ -3248,6 +5530,10 @@
     },
     "tags": [
         {
+            "name": "App Versions",
+            "description": "App Versions"
+        },
+        {
             "name": "Authentication",
             "description": "Authentication"
         },
@@ -3256,12 +5542,24 @@
             "description": "Harga Emas"
         },
         {
+            "name": "Master",
+            "description": "Master"
+        },
+        {
             "name": "Pembelian",
             "description": "Pembelian"
         },
         {
+            "name": "Toko",
+            "description": "Toko"
+        },
+        {
             "name": "Transaksi",
             "description": "Transaksi"
+        },
+        {
+            "name": "Transaksi Kategori",
+            "description": "Transaksi Kategori"
         },
         {
             "name": "User Management",

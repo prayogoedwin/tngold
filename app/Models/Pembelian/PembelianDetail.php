@@ -2,6 +2,8 @@
 
 namespace App\Models\Pembelian;
 
+use App\Models\HargaEmas\HargaEmasEmasAsal;
+use App\Models\HargaEmas\HargaEmasKadar;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -11,8 +13,8 @@ class PembelianDetail extends Model
     protected $table = 'pembelian_details';
     protected $fillable = [
         'pembelian_id',
-        'emas_asal',
-        'kadar',
+        'emas_asal_id',
+        'kadar_id',
         'satuan',
         'jumlah',
         'harga_per_satuan', ////harga beli per jumlah/satuan
@@ -60,9 +62,9 @@ class PembelianDetail extends Model
 
             'columns' => [
                 [
-                    'name' => 'emas_asal',
-                    'data' => 'emas_asal',
-                    'display_value' => 'emas_asal',
+                    'name' => 'emas_asal_id',
+                    'data' => 'emas_asal_id',
+                    'display_value' => 'emas_asal_id',
                     'type' => 'string',
                     'validation' => 'required|string|max:255',
                     'label' => 'Emas Asal',
@@ -73,9 +75,9 @@ class PembelianDetail extends Model
                     'inShowPage' => true,
                 ],
                 [
-                    'name' => 'kadar',
-                    'data' => 'kadar',
-                    'display_value' => 'kadar',
+                    'name' => 'kadar_id',
+                    'data' => 'kadar_id',
+                    'display_value' => 'kadar_id',
                     'type' => 'integer',
                     'validation' => 'required|integer|min:0',
                     'label' => 'Kadar',
@@ -181,6 +183,16 @@ class PembelianDetail extends Model
             'total_harga' => $this->total_harga,
             'keterangan' => $this->keterangan,
         ];
+    }
+
+    public function emas_asal()
+    {
+        return $this->belongsTo(HargaEmasEmasAsal::class, 'emas_asal_id');
+    }
+
+    public function kadar()
+    {
+        return $this->belongsTo(HargaEmasKadar::class, 'kadar_id');
     }
 
     public function pembelian()

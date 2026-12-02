@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\HargaEmas\HargaEmas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Pembelian\Pembelian;
@@ -425,16 +426,13 @@ class PembelianApi extends Controller
                         minItems: 1,
                         items: new OA\Items(
                             type: 'object',
-                            required: ['emas_asal', 'kadar', 'satuan', 'jumlah', 'harga_per_satuan', 'total_harga'],
+                            required: ['emas_asal_id', 'kadar_id', 'berat'],
                             properties: [
-                                new OA\Property(property: 'emas_asal', type: 'string', example: 'Perhiasan bekas'),
-                                new OA\Property(property: 'kadar', type: 'string', example: '24K'),
-                                new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
-                                new OA\Property(property: 'jumlah', type: 'number', example: 1),
-                                new OA\Property(property: 'harga_per_satuan', type: 'number', example: 1250000),
+                                new OA\Property(property: 'emas_asal_id', type: 'string', example: '1'),
+                                new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                                 new OA\Property(property: 'berat', type: 'number', example: 1),
-                                new OA\Property(property: 'total_harga', type: 'number', example: 12500000),
                                 new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko')
+                                
                             ]
                         )
                     )
@@ -462,10 +460,9 @@ class PembelianApi extends Controller
                                         type: 'object',
                                         properties: [
                                             new OA\Property(property: 'id', type: 'integer', example: 1),
-                                            new OA\Property(property: 'emas_asal', type: 'string', example: 'Perhiasan bekas'),
-                                            new OA\Property(property: 'kadar', type: 'string', example: '24K'),
-                                            new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
-                                            new OA\Property(property: 'jumlah', type: 'number', example: 10),
+                                            new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
+                                            new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
+                                            new OA\Property(property: 'berat', type: 'number', example: 10),
                                             new OA\Property(property: 'harga_per_satuan', type: 'number', example: 1250000),
                                             new OA\Property(property: 'total_harga', type: 'number', example: 12500000)
                                         ]
@@ -539,12 +536,11 @@ class PembelianApi extends Controller
             'toko_id' => ['required', 'exists:tokos,id'],
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal' => ['required', 'string'],
-            'details.*.kadar' => ['required'],
-            'details.*.satuan' => ['required', 'string'],
-            'details.*.jumlah' => ['required', 'numeric'],
-            'details.*.harga_per_satuan' => ['required', 'numeric'],
-            'details.*.total_harga' => ['required', 'numeric'],
+            'details.*.emas_asal_id' => ['required', 'string'],
+            'details.*.kadar_id' => ['required', 'integer'],
+            
+            'details.*.berat' => ['required', 'numeric'],
+            'details.*.keterangan' => ['nullable', 'string']
         ]);
 
         $selectedTokoId = $validatedData['toko_id'];
@@ -558,6 +554,20 @@ class PembelianApi extends Controller
                     message: 'Total harga pembelian melebihi saldo yang tersedia.',
                     status: 422
                 );
+            }
+        }
+
+        //fill jumlah dan satuan ambil dari harga emas
+        for ($i = 0; $i < count($validatedData['details']); $i++) {
+            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
+                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
+                ->first();
+
+            if ($hargaEmas) {
+                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
+                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
+                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
+                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
             }
         }
 

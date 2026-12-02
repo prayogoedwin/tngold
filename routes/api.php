@@ -39,7 +39,7 @@ Route::prefix('pembelian')->group(function () {
         // - saldo terkini
         //resource transaksi
         Route::get('transaksis', [TransaksiApi::class, 'indexPembelian'])->middleware('permission:view-pembelians');
-        Route::post('transaksis', [TransaksiApi::class, 'store'])->middleware('permission:create-pembelians');
+        Route::post('transaksis', [TransaksiApi::class, 'storePembelian'])->middleware('permission:create-pembelians');
         Route::get('transaksis/current-saldo', [TransaksiApi::class, 'getCurrentSaldo'])->middleware('permission:view-pembelians');
         Route::get('transaksis/{transaksi}', [TransaksiApi::class, 'show'])->middleware('permission:show-pembelians');
         Route::put('transaksis/{transaksi}', [TransaksiApi::class, 'update'])->middleware('permission:edit-pembelians');
@@ -111,7 +111,7 @@ Route::prefix('internal')->group(function () {
         // - saldo terkini
         //resource transaksi
         Route::get('transaksis', [TransaksiApi::class, 'indexInternal'])->middleware('permission:view-transaksis');
-        Route::post('transaksis', [TransaksiApi::class, 'store'])->middleware('permission:create-transaksis');
+        Route::post('transaksis', [TransaksiApi::class, 'storeInternal'])->middleware('permission:create-transaksis');
         Route::get('transaksis/current-saldo', [TransaksiApi::class, 'getCurrentSaldo'])->middleware('permission:view-transaksis');
         Route::get('transaksis/{transaksi}', [TransaksiApi::class, 'show'])->middleware('permission:show-transaksis');
         Route::put('transaksis/{transaksi}', [TransaksiApi::class, 'update'])->middleware('permission:edit-transaksis');

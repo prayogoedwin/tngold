@@ -253,10 +253,9 @@ class HargaEmasApi extends Controller
             'berat' => ['required', 'numeric'],
         ]);
 
-        $kadarString = HargaEmasKadar::find($validatedData['kadar_id'])->name ?? '';
 
         $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['emas_asal_id'])
-            ->where('kadar', $kadarString)
+            ->where('kadar_id', $validatedData['kadar_id'])
             ->first();
 
         if (!$hargaEmas) {

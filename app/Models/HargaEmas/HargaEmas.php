@@ -15,7 +15,7 @@ class HargaEmas extends Model
         'emas_asal_id',
         'name',
         'sumber',
-        'kadar',
+        'kadar_id',
         'satuan',
         'jumlah',
         'harga_beli', ////harga beli per jumlah/satuan
@@ -26,7 +26,7 @@ class HargaEmas extends Model
     ];
 
     protected $casts = [
-        'kadar' => 'string',
+        'kadar_id' => 'integer',
         'jumlah' => 'integer',
         'harga_beli' => 'integer',
         'created_by' => 'integer',
@@ -43,7 +43,7 @@ class HargaEmas extends Model
             }
             //auto generate name based on emas_asal_id, kadar, and satuan
             $model->name = \App\Models\HargaEmas\HargaEmasEmasAsal::find($model->emas_asal_id)->name
-                . ' ' . $model->kadar;
+                . ' ' . $model->kadar->name;
         });
 
         static::created(function ($model) {
@@ -124,15 +124,15 @@ class HargaEmas extends Model
                 ],
 
                 [
-                    'name' => 'kadar',
-                    'data' => 'kadar',
-                    'display_value' => 'kadar',
-                    'type' => 'enum',
-                    'validation' => 'required|string|max:255',
+                    'name' => 'kadar_id',
+                    'data' => 'kadar.name',
+                    'display_value' => 'kadar.name',
+                    'type' => 'select',
+                    'validation' => 'required|exists:harga_emas_kadars,id',
                     'label' => 'Kadar',
                     'required' => true,
                     'inTable' => true,
-                    'options' => \App\Models\HargaEmas\HargaEmasKadar::all()->pluck('name')->toArray(),
+                    'options' => \App\Models\HargaEmas\HargaEmasKadar::all()->pluck('name', 'id')->toArray(),
                     'inCreateForm' => true,
                     'inEditForm' => true,
                     'inShowPage' => true,
@@ -200,9 +200,11 @@ class HargaEmas extends Model
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'emas_asal_id' => $this->emas_asal_id,
+            'kadar_id' => $this->kadar_id,
             'emas_asal' => $this->emasAsal()->first()->name,
             'sumber' => $this->sumber,
-            'kadar' => $this->kadar,
+            'kadar' => $this->kadar()->first()->name,
             'satuan' => $this->satuan,
             'jumlah' => $this->jumlah,
             'harga_beli' => $this->harga_beli,
@@ -217,6 +219,11 @@ class HargaEmas extends Model
     public function emasAsal()
     {
         return $this->belongsTo(HargaEmasEmasAsal::class, 'emas_asal_id');
+    }
+
+    public function kadar()
+    {
+        return $this->belongsTo(HargaEmasKadar::class, 'kadar_id');
     }
 
     public function hargaEmasHistories()

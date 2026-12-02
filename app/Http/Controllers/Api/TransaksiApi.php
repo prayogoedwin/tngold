@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Transaksi;
+use App\Models\TransaksiKategori;
 use OpenApi\Attributes as OA;
 
 class TransaksiApi extends Controller
@@ -478,11 +479,55 @@ class TransaksiApi extends Controller
             )
         ]
     )]
-    public function store(Request $request)
+    public function storePembelian(Request $request)
     {
+        $user = $request->user();
+        $request->merge(['toko_id' => $user->tokos->first()->id]);
+
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
+
+        //validasi tambahan
+        $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
+        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+            return $this->apiResponseError(
+                message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
+                status: 422
+            );
+        }
+
+
+        $transaksi = Transaksi::create($validatedData);
+
+        return $this->apiResponseOk(
+            data: $transaksi->transformed(),
+            message: 'Transaksi created successfully.'
+        );
+    }
+    public function storeInternal(Request $request)
+    {
+        
+
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+
+        $validatedData = $request->validate([
+            ...$this->model->getValidationRules()
+        ]);
+
+        //validasi tambahan
+        $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
+        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+            return $this->apiResponseError(
+                message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
+                status: 422
+            );
+        }
+
 
         $transaksi = Transaksi::create($validatedData);
 
@@ -607,6 +652,15 @@ class TransaksiApi extends Controller
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
+
+        //validasi tambahan
+        $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
+        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+            return $this->apiResponseError(
+                message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
+                status: 422
+            );
+        }
 
         $transaksi->update($validatedData);
 

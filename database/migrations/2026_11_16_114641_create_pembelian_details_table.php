@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('pembelian_details', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pembelian_id')->nullable()->constrained('pembelians')->onDelete('cascade'); //bisa nullable dulu
-            $table->string('emas_asal');
-            $table->string('kadar');
+            $table->foreignId('emas_asal_id')->constrained('harga_emas_emas_asal')->onDelete('cascade');
+            $table->foreignId('kadar_id')->constrained('harga_emas_kadars')->onDelete('cascade');
             $table->string('satuan');
             $table->integer('jumlah');
             $table->integer('harga_per_satuan');
