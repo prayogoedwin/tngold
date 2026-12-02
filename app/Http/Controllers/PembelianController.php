@@ -8,8 +8,7 @@ use App\Models\Toko;
 use App\Http\Controllers\Controller;
 use App\Models\HargaEmas\HargaEmas;
 use App\Models\Pembelian\Pembelian;
-use App\Models\Transaksi;
-use App\Models\TransaksiPembelian;
+use App\Models\Transaksi\Transaksi;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 

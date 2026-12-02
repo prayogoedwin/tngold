@@ -4,7 +4,7 @@ namespace App\Models\Pembelian;
 
 use App\Models\Pembelian\PembelianDetail;
 use App\Models\Toko;
-use App\Models\Transaksi;
+use App\Models\Transaksi\Transaksi;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

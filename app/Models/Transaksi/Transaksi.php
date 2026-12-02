@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Transaksi;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\TransaksiKategori;
+use App\Models\Transaksi\TransaksiKategori;
 use App\Models\Toko;
+use App\Models\User;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 
@@ -14,7 +15,7 @@ class Transaksi extends Model
     protected $table = 'transaksis';
     protected $fillable = [
         'kode',
-        'type',
+        'transaksi_tipe_id',
         'transaksi_kategori_id',
         'tanggal',
         'toko_id',
@@ -43,7 +44,7 @@ class Transaksi extends Model
             // auto-generate kode
             //contoh format = K202611#4
 
-            $t = $model->type == 'IN' ? 'M' : 'K';
+            $t = $model->transaksi_tipe_id == 1 ? 'M' : 'K';
             $p = date('Ym');
             $count = self::where('type', $model->type)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
             $model->kode = $t . $p . '#' . $count;
@@ -117,13 +118,13 @@ class Transaksi extends Model
                     'inShowPage' => true,
                 ],
                 [
-                    'name' => 'type',
-                    'data' => 'type',
-                    'display_value' => 'type',
-                    'type' => 'enum',
-                    'validation' => 'nullable|in:"IN","OUT"',
+                    'name' => 'transaksi_tipe_id',
+                    'data' => 'transaksiTipe.name',
+                    'display_value' => 'transaksiTipe.name',
+                    'type' => 'select',
+                    'validation' => 'required|exists:transaksi_tipes,id',
                     'label' => 'Type',
-                    'options' => ['IN', 'OUT'],
+                    'options' => TransaksiTipe::all()->pluck('name', 'id')->toArray(),
                     'required' => false,
                     'inTable' => true,
                     'inCreateForm' => false,
@@ -179,7 +180,8 @@ class Transaksi extends Model
         return [
             'id' => $this->id,
             'kode' => $this->kode,
-            'type' => $this->type,
+            'transaksi_tipe_id' => $this->transaksi_tipe_id,
+            'type' => $this->transaksiTipe ? $this->transaksiTipe->name : null,
             'nominal' => $this->nominal,
             'keterangan' => $this->keterangan,
             'transaksi_kategori_id' => $this->transaksi_kategori_id,
@@ -202,14 +204,19 @@ class Transaksi extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function transaksiTipe()
+    {
+        return $this->belongsTo(TransaksiTipe::class, 'transaksi_tipe_id');
+    }
+
     public function transaksiKategori()
     {
-        return $this->belongsTo(TransaksiKategori::class);
+        return $this->belongsTo(TransaksiKategori::class, 'transaksi_kategori_id');
     }
 
     public function toko()
     {
-        return $this->belongsTo(Toko::class);
+        return $this->belongsTo(Toko::class, 'toko_id');
     }
 
     public function transaksiMasuk()

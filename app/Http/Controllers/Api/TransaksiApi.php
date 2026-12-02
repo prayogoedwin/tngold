@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Transaksi;
-use App\Models\TransaksiKategori;
+use App\Models\Transaksi\Transaksi;
+use App\Models\Transaksi\TransaksiKategori;
 use OpenApi\Attributes as OA;
 
 class TransaksiApi extends Controller
@@ -486,6 +486,8 @@ class TransaksiApi extends Controller
 
         $tanggal = now();
         $request->merge(['tanggal' => $tanggal]);
+
+        
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()

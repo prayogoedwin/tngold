@@ -7,7 +7,7 @@ use App\Models\HargaEmas\HargaEmas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Pembelian\Pembelian;
-use App\Models\Transaksi;
+use App\Models\Transaksi\Transaksi;
 use OpenApi\Attributes as OA;
 
 class PembelianApi extends Controller

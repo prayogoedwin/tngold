@@ -174,8 +174,10 @@ class PembelianDetail extends Model
     {
         return [
             'id' => $this->id,
-            'emas_asal' => $this->emas_asal,
-            'kadar' => $this->kadar,
+            'emas_asal_id' => $this->emas_asal_id,
+            'emas_asal' => $this->emas_asal->name,
+            'kadar_id' => $this->kadar_id,
+            'kadar' => $this->kadar->name,
             'satuan' => $this->satuan,
             'jumlah' => $this->jumlah,
             'harga_per_satuan' => $this->harga_per_satuan,

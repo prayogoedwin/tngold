@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Transaksi;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Toko;
+use App\Models\Transaksi\Transaksi;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 

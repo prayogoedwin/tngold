@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('transaksis', function (Blueprint $table) {
             $table->id();
             $table->string('kode')->unique();
-            $table->enum('type', ['IN', 'OUT']);
+            $table->foreignId('transaksi_tipe_id')->constrained('transaksi_tipes')->onDelete('cascade');
             $table->foreignId('transaksi_kategori_id')->constrained('transaksi_kategoris')->onDelete('cascade');
             $table->foreignId('toko_id')->constrained('tokos')->onDelete('cascade');
             $table->double('nominal');
