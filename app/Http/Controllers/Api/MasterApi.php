@@ -170,18 +170,9 @@ class MasterApi extends Controller
     )]
     public function getTipeTransaksi()
     {
-        $tipes = [
-            [
-                "id" => 1,
-                "name" => "IN"
-            ],
-            [
-                "id" => 2,
-                "name" => "OUT"
-            ]
-        ];
+        $tipes = \App\Models\Transaksi\TransaksiTipe::all();
         return $this->apiResponseOk(
-            data: $tipes,
+            data: $tipes->map->transformed(),
         );
     }
 }

@@ -42,6 +42,6 @@ class TransaksiKategoriSeeder extends Seeder
             $d['updated_by'] = $userId;
         }
 
-        \App\Models\TransaksiKategori::insert($data);
+        \App\Models\Transaksi\TransaksiKategori::insert($data);
     }
 }

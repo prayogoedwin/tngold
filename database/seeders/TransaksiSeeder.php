@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Transaksi;
+use App\Models\Transaksi\Transaksi;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,7 +15,7 @@ class TransaksiSeeder extends Seeder
     {
         $data = [
             [
-                'type' => 'IN',
+                'transaksi_tipe_id' => 1,
                 'transaksi_kategori_id' => 1,
                 'toko_id' => 1,
                 'nominal' => 10000000000,

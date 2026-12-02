@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             TokoSeeder::class,
             AssignAdminTokoSeeder::class,
             TransaksiKategoriSeeder::class,
+            TransaksiTipeSeeder::class,
             TransaksiSeeder::class,
             HargaEmasEmasAsalSeeder::class,
             HargaEmasKadarSeeder::class,

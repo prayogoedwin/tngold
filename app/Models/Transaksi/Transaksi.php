@@ -46,7 +46,7 @@ class Transaksi extends Model
 
             $t = $model->transaksi_tipe_id == 1 ? 'M' : 'K';
             $p = date('Ym');
-            $count = self::where('type', $model->type)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
+            $count = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
             $model->kode = $t . $p . '#' . $count;
 
         });
