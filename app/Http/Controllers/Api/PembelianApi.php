@@ -573,6 +573,7 @@ class PembelianApi extends Controller
                 $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
             }
         }
+        // dd($validatedData);
 
         $pembelian = DB::transaction(function () use ($validatedData, $selectedTokoId) {
 
@@ -592,7 +593,7 @@ class PembelianApi extends Controller
             if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
-                    'type' => 'OUT',
+                    'transaksi_tipe_id' => 2, // OUT
                     'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,
