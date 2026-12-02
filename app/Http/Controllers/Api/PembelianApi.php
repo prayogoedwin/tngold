@@ -566,7 +566,7 @@ class PembelianApi extends Controller
                 ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
                 ->first();
 
-            dd($hargaEmas);
+            // dd($hargaEmas);
 
             if ($hargaEmas) {
                 $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
