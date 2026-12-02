@@ -575,7 +575,7 @@ class PembelianApi extends Controller
                 $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
             }
         }
-        dd($validatedData);
+        // dd($validatedData);
 
         $pembelian = DB::transaction(function () use ($validatedData, $selectedTokoId) {
 
