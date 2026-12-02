@@ -520,6 +520,8 @@ class PembelianApi extends Controller
     )]
     public function storePembelian(Request $request)
     {
+        // dd($request->all());
+
 
         $user = $request->user();
         $request->merge(['toko_id' => $user->tokos->first()->id]);
@@ -529,6 +531,7 @@ class PembelianApi extends Controller
 
         $status = 'completed';
         $request->merge(['status' => $status]);
+
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),

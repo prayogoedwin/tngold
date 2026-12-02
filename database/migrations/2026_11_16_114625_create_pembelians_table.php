@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('no_invoice');
             $table->string('nama_pembeli');
             $table->string('no_hp_pembeli');
-            $table->text('keterangan');
+            $table->text('keterangan')->nullable();
             $table->enum('status', ['draft', 'completed', 'cancelled']);
             $table->timestamp('tanggal')->useCurrent();
 
