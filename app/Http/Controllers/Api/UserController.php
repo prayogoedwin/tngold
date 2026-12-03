@@ -311,6 +311,9 @@ class UserController extends Controller
         $user->password = Hash::make($request->new_password);
         $user->save();
 
+        //logout the user after password change
+        auth()->logout();
+
         return $this->apiResponseOk(
             data: $user->transformed(),
             message: 'Password updated successfully.'
