@@ -31,13 +31,13 @@ class TransaksiTipe extends Model
             
         });
         static::created(function ($model) {
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->created_by,
                 'tipe' => 'creating',
-                'database' => 'transaksi_tipes',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $model->createdBy->name . ' membuat tipe transaksi ' . $model->name,
+                'judul' => $model->createdBy->name . ' membuat tipe transaksi ' . $model->name,
             ]);
         });
 
@@ -48,13 +48,13 @@ class TransaksiTipe extends Model
             //buat aktivitas
             if (auth()->check()) {
                 $user = auth()->user();
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => auth()->id(),
                     'tipe' => 'editing',
-                    'database' => 'transaksi_tipes',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $user->name . ' mengedit tipe transaksi ' . $model->name,
+                    'judul' => $user->name . ' mengedit tipe transaksi ' . $model->name,
                 ]);
             }
         });
@@ -67,13 +67,13 @@ class TransaksiTipe extends Model
             //buat aktivitas
             if (auth()->check()) {
                 $user = auth()->user();
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => auth()->id(),
                     'tipe' => 'deleting',
-                    'database' => 'transaksi_tipes',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $user->name . ' menghapus tipe transaksi ' . $model->name,
+                    'judul' => $user->name . ' menghapus tipe transaksi ' . $model->name,
                 ]);
             }
         });

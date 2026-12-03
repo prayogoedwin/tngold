@@ -16,6 +16,691 @@
         }
     ],
     "paths": {
+        "/aktivitas": {
+            "get": {
+                "tags": [
+                    "Aktivitas"
+                ],
+                "summary": "Get list of Aktivitas",
+                "description": "Retrieves all Aktivitas. The response is a plain array without a message or data wrapper. Requires the view-aktivitas permission.",
+                "operationId": "getAktivitasList",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "description": "Filter by user_id",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "aktivitas_table_id",
+                        "in": "query",
+                        "description": "Filter by aktivitas table ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Toko Emas Sejahtera"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "TK-001",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "Jl. Pemuda No. 10, Semarang",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "081234567890",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-aktivitas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Aktivitas"
+                ],
+                "summary": "Create aktivitas",
+                "description": "Creates a new aktivitas. Requires the create-aktivitas permission.",
+                "operationId": "createAktivitas",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "user_id",
+                                    "tipe",
+                                    "database",
+                                    "waktu",
+                                    "keterangan"
+                                ],
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "tipe": {
+                                        "type": "string",
+                                        "example": "Login"
+                                    },
+                                    "database": {
+                                        "type": "string",
+                                        "example": "transaksi"
+                                    },
+                                    "waktu": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2024-06-01T12:00:00Z"
+                                    },
+                                    "keterangan": {
+                                        "type": "string",
+                                        "example": "User logged in"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Aktivitas created successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "user_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "tipe": {
+                                                    "type": "string",
+                                                    "example": "Login"
+                                                },
+                                                "database": {
+                                                    "type": "string",
+                                                    "example": "transaksi"
+                                                },
+                                                "waktu": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2024-06-01T12:00:00Z"
+                                                },
+                                                "keterangan": {
+                                                    "type": "string",
+                                                    "example": "User logged in"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission create-aktivitas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The user_id field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "user_id": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The user_id field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/aktivitas/{aktivitas}": {
+            "get": {
+                "tags": [
+                    "Aktivitas"
+                ],
+                "summary": "Get aktivitas detail",
+                "description": "Retrieves a single aktivitas by its ID. Requires the show-aktivitas permission.",
+                "operationId": "getAktivitasDetail",
+                "parameters": [
+                    {
+                        "name": "aktivitas",
+                        "in": "path",
+                        "description": "ID of the aktivitas",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "user_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "tipe": {
+                                                    "type": "string",
+                                                    "example": "Login"
+                                                },
+                                                "database": {
+                                                    "type": "string",
+                                                    "example": "transaksi"
+                                                },
+                                                "waktu": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2024-06-01T12:00:00Z"
+                                                },
+                                                "keterangan": {
+                                                    "type": "string",
+                                                    "example": "User logged in"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission show-aktivitas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Aktivitas not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Aktivitas] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Aktivitas"
+                ],
+                "summary": "Update aktivitas",
+                "description": "Updates an existing aktivitas. Requires the edit-aktivitas permission.",
+                "operationId": "updateAktivitas",
+                "parameters": [
+                    {
+                        "name": "aktivitas",
+                        "in": "path",
+                        "description": "ID of the aktivitas",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Toko Emas Sejahtera Baru",
+                                        "maxLength": 255
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "TK-001",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Pandanaran No. 5, Semarang",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "081298765432",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Aktivitas updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Toko Emas Sejahtera Baru"
+                                                },
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "TK-001",
+                                                    "nullable": true
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Jl. Pandanaran No. 5, Semarang",
+                                                    "nullable": true
+                                                },
+                                                "phone": {
+                                                    "type": "string",
+                                                    "example": "081298765432",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission edit-aktivitas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Aktivitas not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Aktivitas] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The name field is required."
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The name field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Aktivitas"
+                ],
+                "summary": "Delete aktivitas",
+                "description": "Soft deletes an aktivitas (the record is kept with a deleted_at timestamp). Requires the delete-aktivitas permission.",
+                "operationId": "deleteAktivitas",
+                "parameters": [
+                    {
+                        "name": "aktivitas",
+                        "in": "path",
+                        "description": "ID of the aktivitas",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Aktivitas deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission delete-aktivitas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Aktivitas not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No query results for model [App\\Models\\Aktivitas] 1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/app-versions": {
             "get": {
                 "tags": [
@@ -926,20 +1611,20 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "emas_asal",
-                                    "kadar",
+                                    "emas_asal_id",
+                                    "kadar_id",
                                     "satuan",
                                     "jumlah",
                                     "harga_beli"
                                 ],
                                 "properties": {
-                                    "emas_asal": {
-                                        "type": "string",
-                                        "example": "Antam"
-                                    },
-                                    "kadar": {
+                                    "emas_asal_id": {
                                         "type": "integer",
-                                        "example": "24"
+                                        "example": 1
+                                    },
+                                    "kadar_id": {
+                                        "type": "integer",
+                                        "example": 1
                                     },
                                     "satuan": {
                                         "type": "string",
@@ -976,13 +1661,13 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "emas_asal": {
-                                                    "type": "string",
-                                                    "example": "Antam"
-                                                },
-                                                "kadar": {
+                                                "emas_asal_id": {
                                                     "type": "integer",
-                                                    "example": "24"
+                                                    "example": 1
+                                                },
+                                                "kadar_id": {
+                                                    "type": "integer",
+                                                    "example": 1
                                                 },
                                                 "satuan": {
                                                     "type": "string",
@@ -1883,6 +2568,93 @@
                                             "code": {
                                                 "type": "string",
                                                 "example": "24K",
+                                                "nullable": true
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            },
+                                            "phone": {
+                                                "type": "string",
+                                                "example": "",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - missing permission view-emas-asal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/aktivitas-tables": {
+            "get": {
+                "tags": [
+                    "Master"
+                ],
+                "summary": "Get list of Aktivitas Tables",
+                "description": "Retrieves all Aktivitas Tables. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.",
+                "operationId": "getAktivitasTablesList",
+                "responses": {
+                    "200": {
+                        "description": "Aktivitas Tables retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Aktivitas Table 1"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "AT1",
                                                 "nullable": true
                                             },
                                             "address": {
@@ -3732,7 +4504,6 @@
                                     "toko_id",
                                     "transaksi_kategori_id",
                                     "type",
-                                    "tanggal",
                                     "nominal"
                                 ],
                                 "properties": {
@@ -3744,13 +4515,9 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "type": {
-                                        "type": "string",
-                                        "example": "IN"
-                                    },
-                                    "tanggal": {
-                                        "type": "string",
-                                        "example": "2024-06-28"
+                                    "transaksi_tipe_id": {
+                                        "type": "integer",
+                                        "example": 1
                                     },
                                     "nominal": {
                                         "type": "number",
@@ -3792,9 +4559,9 @@
                                                     "type": "integer",
                                                     "example": 1
                                                 },
-                                                "type": {
-                                                    "type": "string",
-                                                    "example": "IN"
+                                                "transaksi_tipe_id": {
+                                                    "type": "integer",
+                                                    "example": 1
                                                 },
                                                 "tanggal": {
                                                     "type": "string",
@@ -5529,6 +6296,10 @@
         }
     },
     "tags": [
+        {
+            "name": "Aktivitas",
+            "description": "Aktivitas"
+        },
         {
             "name": "App Versions",
             "description": "App Versions"

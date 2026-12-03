@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('aktivitas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('toko_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('tipe'); // ['Login', 'Creating', 'Editing', 'Deleting']
-            $table->string('database'); //['transaksi', 'pembelian', 'master', ...]
-            $table->integer('data_id'); // ID of the record being acted upon
-            $table->timestamp('waktu');
-            $table->string('keterangan');
+            $table->foreignId('aktivitas_table_id')->constrained('aktivitas_tables')->onDelete('cascade');
+            $table->integer('data_id')->nullable(); // ID of the record being acted upon
+            $table->timestamp('waktu')->useCurrent();
+            $table->string('judul');
+            $table->string('keterangan')->nullable();
             $table->timestamps();
         });
     }

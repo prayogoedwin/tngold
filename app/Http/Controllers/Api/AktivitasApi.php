@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Aktivitas;
+use App\Models\Aktivitas\Aktivitas;
 
 use OpenApi\Attributes as OA;
 
@@ -23,14 +23,45 @@ class AktivitasApi extends Controller
     #[OA\Get(
         path: '/aktivitas',
         operationId: 'getAktivitasList',
-        summary: 'Get list of aktivitas',
-        description: 'Retrieves all transaction categories. The response is a plain array without a message or data wrapper. Requires the view-transaksi-kategoris permission.',
+        summary: 'Get list of Aktivitas',
+        description: 'Retrieves all Aktivitas. The response is a plain array without a message or data wrapper. Requires the view-aktivitas permission.',
         tags: ['Aktivitas'],
         security: [['bearerAuth' => []]],
+        parameters: [
+
+            new OA\Parameter(
+                name: 'per_page',
+                description: 'Number of items per page',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 10)
+            ),
+            new OA\Parameter(
+                name: 'page',
+                description: 'Page number',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'user_id',
+                description: 'Filter by user_id',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'aktivitas_table_id',
+                description: 'Filter by aktivitas table ID',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Stores retrieved successfully',
+                description: 'Aktivitas retrieved successfully',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(
@@ -67,11 +98,33 @@ class AktivitasApi extends Controller
             )
         ]
     )]
-    public function index()
+    public function index(Request $request)
     {
-        $aktivitas = Aktivitas::all();
+        $per_page = $request->integer('per_page', 10);
+        $page = $request->integer('page', 1);
+
+
+        $query = Aktivitas::query();
+
+        if ($request->has('user_id')) {
+            $query->where('user_id', $request->integer('user_id'));
+        }
+
+        if ($request->has('aktivitas_table_id')) {
+            $query->where('aktivitas_table_id', $request->integer('aktivitas_table_id'));
+        }
+
+        $aktivitas = $query->paginate($per_page, ['*'], 'page', $page);
+
+        $data = $aktivitas->getCollection()
+            ->map(
+                fn(Aktivitas $a) =>
+                $a->transformed()
+            );
+
+
         return $this->apiResponseOk(
-            data: $aktivitas->map->transformed(),
+            data: $data,
             message: 'Aktivitas retrieved successfully.'
         );
     }

@@ -53,14 +53,14 @@ class HargaEmas extends Model
             $model->recordHargaHistory();
 
             //buat aktivitas
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->created_by,
                 'tipe' => 'creating',
-                'database' => 'harga_emas',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
                 //Rina membuat pembelian $model->name
-                'keterangan' => $model->createdBy->name . ' membuat harga emas ' . $model->name,
+                'judul' => $model->createdBy->name . ' membuat harga emas ' . $model->name,
             ]);
         });
 
@@ -70,13 +70,13 @@ class HargaEmas extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->updated_by,
                 'tipe' => 'editing',
-                'database' => 'harga_emas',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' mengedit harga emas ' . $model->name,
+                'judul' => $user->name . ' mengedit harga emas ' . $model->name,
             ]);
         });
         static::updated(function ($model) {
@@ -94,13 +94,13 @@ class HargaEmas extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->deleted_by,
                 'tipe' => 'deleting',
-                'database' => 'harga_emas',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' menghapus harga emas ' . $model->name,
+                'judul' => $user->name . ' menghapus harga emas ' . $model->name,
             ]);
         });
     }
@@ -148,9 +148,9 @@ class HargaEmas extends Model
                     'data' => 'sumber',
                     'display_value' => 'sumber',
                     'type' => 'string',
-                    'validation' => 'required|string|max:255',
+                    'validation' => 'nullable|string|max:255',
                     'label' => 'Sumber',
-                    'required' => true,
+                    'required' => false,
                     'inTable' => false,
                     'inCreateForm' => true,
                     'inEditForm' => true,

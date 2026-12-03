@@ -605,6 +605,20 @@ class PembelianApi extends Controller
 
                 $pembelian->transaksi()->attach($transaksi->id);
             }
+
+
+            //buat aktivitas
+            \App\Models\Aktivitas\Aktivitas::create([
+                'user_id' => $pembelian->created_by,
+                'toko_id' => $selectedTokoId,
+                'tipe' => 'creating',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Pembelian')->first()->id,
+                'data_id' => $pembelian->id,
+                'waktu' => now(),
+                'judul' => $pembelian->createdBy->name . ' membuat pembelian ' . $pembelian->no_invoice,
+                'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
+            ]);
+
             return $pembelian;
         });
 
@@ -671,6 +685,18 @@ class PembelianApi extends Controller
 
                 $pembelian->transaksi()->attach($transaksi->id);
             }
+
+            //buat aktivitas
+            \App\Models\Aktivitas\Aktivitas::create([
+                'user_id' => $pembelian->created_by,
+                'toko_id' => $selectedTokoId,
+                'tipe' => 'creating',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Pembelian')->first()->id,
+                'data_id' => $pembelian->id,
+                'waktu' => now(),
+                'judul' => $pembelian->createdBy->name . ' membuat pembelian ' . $pembelian->no_invoice,
+                'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
+            ]);
             return $pembelian;
         });
 
@@ -859,7 +885,7 @@ class PembelianApi extends Controller
             }
         }
 
-        $pembelian = DB::transaction(function () use ($validatedData, $pembelian, $perlu_buat_transaksi, $selectedTokoId) {
+        $pembelian = DB::transaction(function () use ($validatedData, $pembelian, $perlu_buat_transaksi, $selectedTokoId, $user) {
 
             // Simpan data pembelian
             $pembelian->update(
@@ -888,6 +914,19 @@ class PembelianApi extends Controller
                 ]);
                 $pembelian->transaksi()->attach($transaksi->id);
             }
+
+            //buat aktivitas
+            \App\Models\Aktivitas\Aktivitas::create([
+                'user_id' => $user->id,
+                'toko_id' => $selectedTokoId,
+                'tipe' => 'editing',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Pembelian')->first()->id,
+                'data_id' => $pembelian->id,
+                'waktu' => now(),
+                'judul' => $user->name . ' mengedit pembelian ' . $pembelian->no_invoice,
+                'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
+            ]);
+
             return $pembelian;
         });
 
@@ -957,6 +996,20 @@ class PembelianApi extends Controller
                 ]);
                 $pembelian->transaksi()->attach($transaksi->id);
             }
+
+
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas\Aktivitas::create([
+                'user_id' => $pembelian->updated_by,
+                'toko_id' => $selectedTokoId,
+                'tipe' => 'editing',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Pembelian')->first()->id,
+                'data_id' => $pembelian->id,
+                'waktu' => now(),
+                'judul' => $user->name . ' mengedit pembelian ' . $pembelian->no_invoice,
+                'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
+            ]);
             return $pembelian;
         });
 
@@ -1025,8 +1078,23 @@ class PembelianApi extends Controller
             )
         ]
     )]
-    public function destroy(Pembelian $pembelian)
+    public function destroy(Request $request, Pembelian $pembelian)
     {
+        $user = $request->user();
+
+        //buat aktivitas
+        \App\Models\Aktivitas\Aktivitas::create([
+            'user_id' => $user->id,
+            'toko_id' => $pembelian->toko->first()->id,
+            'tipe' => 'deleting',
+            'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Pembelian')->first()->id,
+            'data_id' => $pembelian->id,
+            'waktu' => now(),
+            'judul' => $user->name . ' menghapus pembelian ' . $pembelian->no_invoice,
+            'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
+        ]);
+
+
         $pembelian->delete();
         return $this->apiResponseOk(
             data: null,

@@ -51,17 +51,9 @@ class Pembelian extends Model
                 //format no_invoice = P[tahun][bulan]#[id]
                 $no_invoice = 'P' . now()->format('Ym') . '#' . $model->id;
                 $model->no_invoice = $no_invoice;
-                $model->save();
+                $model->saveQuietly();
             }
-            //buat aktivitas
-            \App\Models\Aktivitas::create([
-                'user_id' => $model->created_by,
-                'tipe' => 'creating',
-                'database' => 'pembelians',
-                'data_id' => $model->id,
-                'waktu' => now(),
-                'keterangan' => $model->createdBy->name . ' membuat pembelian ' . $model->no_invoice,
-            ]);
+            
         });
 
 
@@ -71,16 +63,7 @@ class Pembelian extends Model
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
             }
-            //buat aktivitas
-            $user = auth()->user();
-            \App\Models\Aktivitas::create([
-                'user_id' => $model->updated_by,
-                'tipe' => 'editing',
-                'database' => 'pembelians',
-                'data_id' => $model->id,
-                'waktu' => now(),
-                'keterangan' => $user->name . ' mengedit pembelian ' . $model->no_invoice,
-            ]);
+            
         });
         
 
@@ -90,16 +73,7 @@ class Pembelian extends Model
                 $model->deleted_by = auth()->id();
                 $model->save();
             }
-            //buat aktivitas
-            $user = auth()->user();
-            \App\Models\Aktivitas::create([
-                'user_id' => $model->deleted_by,
-                'tipe' => 'deleting',
-                'database' => 'pembelians',
-                'data_id' => $model->id,
-                'waktu' => now(),
-                'keterangan' => $user->name . ' menghapus pembelian ' . $model->no_invoice,
-            ]);
+            
         });
     }
 

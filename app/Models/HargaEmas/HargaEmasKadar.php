@@ -42,13 +42,13 @@ class HargaEmasKadar extends Model
 
         static::created(function ($model) {
             //buat aktivitas
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->created_by,
                 'tipe' => 'creating',
-                'database' => 'harga_emas_kadars',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $model->createdBy->name . ' membuat kadar ' . $model->name,
+                'judul' => $model->createdBy->name . ' membuat kadar ' . $model->name,
             ]);
         });
 
@@ -58,13 +58,13 @@ class HargaEmasKadar extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->updated_by,
                 'tipe' => 'editing',
-                'database' => 'harga_emas_kadars',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' mengedit kadar ' . $model->name,
+                'judul' => $user->name . ' mengedit kadar ' . $model->name,
             ]);
         });
         static::updated(function ($model) {
@@ -82,13 +82,13 @@ class HargaEmasKadar extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->deleted_by,
                 'tipe' => 'deleting',
-                'database' => 'harga_emas_kadars',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' menghapus kadar ' . $model->name,
+                'judul' => $user->name . ' menghapus kadar ' . $model->name,
             ]);
         });
     }

@@ -1,23 +1,26 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Aktivitas;
 
+use App\Models\Aktivitas\AktivitasTable;
+use App\Models\Toko;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 class Aktivitas extends Model
 {
-    use SoftDeletes;
     protected $table = 'aktivitas';
     protected $fillable = [
         'user_id',
+        'toko_id',
         'tipe',
-        'database',
+        'aktivitas_table_id',
         'data_id',
         'waktu',
+        'judul',
         'keterangan',
-        
+
     ];
 
     public function structure()
@@ -45,6 +48,20 @@ class Aktivitas extends Model
                     'inShowPage' => true,
                 ],
                 [
+                    'name' => 'toko_id',
+                    'data' => 'toko.name',
+                    'display_value' => 'toko.name',
+                    'type' => 'select',
+                    'validation' => 'required|exists:tokos,id',
+                    'label' => 'Toko',
+                    'options' => \App\Models\Toko::all()->pluck('name', 'id')->toArray(),
+                    'required' => true,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
+                [
                     'name' => 'tipe',
                     'data' => 'tipe',
                     'display_value' => 'tipe',
@@ -59,12 +76,13 @@ class Aktivitas extends Model
                     'inShowPage' => true,
                 ],
                 [
-                    'name' => 'database',
-                    'data' => 'database',
-                    'display_value' => 'database',
-                    'type' => 'string',
-                    'validation' => 'required|string',
-                    'label' => 'Database',
+                    'name' => 'aktivitas_table_id',
+                    'data' => 'aktivitas_table.name',
+                    'display_value' => 'aktivitasTable.name',
+                    'type' => 'select',
+                    'validation' => 'required|integer|exists:aktivitas_tables,id',
+                    'label' => 'Aktivitas Table ID',
+                    'options' => AktivitasTable::all()->pluck('name', 'id')->toArray(),
                     'required' => true,
                     'inTable' => true,
                     'inCreateForm' => true,
@@ -97,7 +115,20 @@ class Aktivitas extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
-                
+                [
+                    'name' => 'judul',
+                    'data' => 'judul',
+                    'display_value' => 'judul',
+                    'type' => 'string',
+                    'validation' => 'required|string|max:255',
+                    'label' => 'Judul',
+                    'required' => true,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
+
                 [
                     'name' => 'keterangan',
                     'data' => 'keterangan',
@@ -111,8 +142,8 @@ class Aktivitas extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
-                
-                
+
+
             ]
         ];
     }
@@ -120,14 +151,18 @@ class Aktivitas extends Model
     //untuk keluaran api
     public function transformed()
     {
-        
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
+            'toko_id' => $this->toko_id,
+            'toko' => $this->toko ? $this->toko->name : null,
             'tipe' => $this->tipe,
-            'database' => $this->database,
+            'aktivitas_table_id' => $this->aktivitas_table_id,
+            'aktivitas_table' => $this->aktivitasTable->name,
             'data_id' => $this->data_id,
             'waktu' => $this->waktu,
+            'judul' => $this->judul,
             'keterangan' => $this->keterangan,
             'user' => $this->user->transformed(),
         ];
@@ -136,6 +171,16 @@ class Aktivitas extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function toko()
+    {
+        return $this->belongsTo(Toko::class, 'toko_id');
+    }
+
+    public function aktivitasTable()
+    {
+        return $this->belongsTo(AktivitasTable::class, 'aktivitas_table_id');
     }
 
     public function getValidationRules(): array

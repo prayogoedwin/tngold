@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             RolePermissionSeeder::class,
+            AktivitasTableSeeder::class,
             TokoSeeder::class,
             AssignAdminTokoSeeder::class,
             TransaksiKategoriSeeder::class,
@@ -25,7 +26,7 @@ class DatabaseSeeder extends Seeder
             HargaEmasEmasAsalSeeder::class,
             HargaEmasKadarSeeder::class,
             HargaEmasSeeder::class,
-            HargaEmasHistorySeeder::class
+            HargaEmasHistorySeeder::class,
         ]);
     }
 }

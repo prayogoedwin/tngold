@@ -54,13 +54,15 @@ class Transaksi extends Model
         static::created(function ($model) {
             //buat aktivitas
             if (auth()->check()) {
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => $model->created_by,
+                    'toko_id' => $model->toko_id,
                     'tipe' => 'creating',
-                    'database' => 'transaksis',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Transaksi')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $model->createdBy->name . ' membuat transaksi ' . $model->kode,
+                    'judul' => $model->createdBy->name . ' membuat transaksi ' . $model->kode,
+                    'keterangan' => $model->toko->name . ' . Rp' . number_format($model->nominal, 0, ',', '.'),
                 ]);
             }
         });
@@ -71,13 +73,15 @@ class Transaksi extends Model
             }
             //buat aktivitas
             if (auth()->check()) {
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => $model->updated_by,
+                    'toko_id' => $model->toko_id,
                     'tipe' => 'editing',
-                    'database' => 'transaksis',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Transaksi')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $model->updatedBy->name . ' mengedit transaksi ' . $model->kode,
+                    'judul' => $model->updatedBy->name . ' mengedit transaksi ' . $model->kode,
+                    'keterangan' => $model->toko->name . ' . Rp' . number_format($model->nominal, 0, ',', '.'),
                 ]);
             }
         });
@@ -89,13 +93,15 @@ class Transaksi extends Model
             }
             //buat aktivitas
             if (auth()->check()) {
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => $model->deleted_by,
                     'tipe' => 'deleting',
-                    'database' => 'transaksis',
+                    'toko_id' => $model->toko_id,
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Transaksi')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $model->deletedBy->name . ' menghapus transaksi ' . $model->kode,
+                    'judul' => $model->deletedBy->name . ' menghapus transaksi ' . $model->kode,
+                    'keterangan' => $model->toko->name . ' . Rp' . number_format($model->nominal, 0, ',', '.'),
                 ]);
             }
         });

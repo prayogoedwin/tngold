@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Transaksi;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
-use App\Models\TransaksiKategori;
+use App\Models\Transaksi\TransaksiKategori;
 use Yajra\DataTables\Facades\DataTables;
 
 // this is not real controller, just a template for dynamic CRUD operations

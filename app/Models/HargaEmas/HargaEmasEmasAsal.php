@@ -43,13 +43,13 @@ class HargaEmasEmasAsal extends Model
 
         static::created(function ($model) {
             //buat aktivitas
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->created_by,
                 'tipe' => 'creating',
-                'database' => 'harga_emas_emas_asal',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $model->createdBy->name . ' membuat emas asal ' . $model->name,
+                'judul' => $model->createdBy->name . ' membuat emas asal ' . $model->name,
             ]);
         });
 
@@ -59,13 +59,13 @@ class HargaEmasEmasAsal extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->updated_by,
                 'tipe' => 'editing',
-                'database' => 'harga_emas_emas_asal',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' mengedit emas asal ' . $model->name,
+                'judul' => $user->name . ' mengedit emas asal ' . $model->name,
             ]);
         });
         static::updated(function ($model) {
@@ -83,13 +83,13 @@ class HargaEmasEmasAsal extends Model
             }
             //buat aktivitas
             $user = auth()->user();
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->deleted_by,
                 'tipe' => 'deleting',
-                'database' => 'harga_emas_emas_asal',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $user->name . ' menghapus emas asal ' . $model->name,
+                'judul' => $user->name . ' menghapus emas asal ' . $model->name,
             ]);
         });
     }

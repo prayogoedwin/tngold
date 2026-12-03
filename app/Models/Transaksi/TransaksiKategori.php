@@ -30,28 +30,17 @@ class TransaksiKategori extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
-            //buat aktivitas
-            if (auth()->check()) {
-                $user = auth()->user();
-                \App\Models\Aktivitas::create([
-                    'user_id' => auth()->id(),
-                    'tipe' => 'creating',
-                    'database' => 'transaksi_kategoris',
-                    'data_id' => $model->id,
-                    'waktu' => now(),
-                    'keterangan' => $user->name . ' membuat kategori transaksi ' . $model->name,
-                ]);
-            }
+            
         });
         static::created(function ($model) {
             //buat aktivitas
-            \App\Models\Aktivitas::create([
+            \App\Models\Aktivitas\Aktivitas::create([
                 'user_id' => $model->created_by,
                 'tipe' => 'creating',
-                'database' => 'transaksi_kategoris',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                 'data_id' => $model->id,
                 'waktu' => now(),
-                'keterangan' => $model->createdBy->name . ' membuat kategori transaksi ' . $model->name,
+                'judul' => $model->createdBy->name . ' membuat kategori transaksi ' . $model->name,
             ]);
         });
 
@@ -62,13 +51,13 @@ class TransaksiKategori extends Model
             //buat aktivitas
             if (auth()->check()) {
                 $user = auth()->user();
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => auth()->id(),
                     'tipe' => 'editing',
-                    'database' => 'transaksi_kategoris',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $user->name . ' mengedit kategori transaksi ' . $model->name,
+                    'judul' => $user->name . ' mengedit kategori transaksi ' . $model->name,
                 ]);
             }
         });
@@ -81,13 +70,13 @@ class TransaksiKategori extends Model
             //buat aktivitas
             if (auth()->check()) {
                 $user = auth()->user();
-                \App\Models\Aktivitas::create([
+                \App\Models\Aktivitas\Aktivitas::create([
                     'user_id' => auth()->id(),
                     'tipe' => 'deleting',
-                    'database' => 'transaksi_kategoris',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
                     'data_id' => $model->id,
                     'waktu' => now(),
-                    'keterangan' => $user->name . ' menghapus kategori transaksi ' . $model->name,
+                    'judul' => $user->name . ' menghapus kategori transaksi ' . $model->name,
                 ]);
             }
         });

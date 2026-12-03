@@ -396,10 +396,10 @@ class HargaEmasApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['emas_asal', 'kadar', 'satuan', 'jumlah', 'harga_beli'],
+                required: ['emas_asal_id', 'kadar_id', 'satuan', 'jumlah', 'harga_beli'],
                 properties: [
-                    new OA\Property(property: 'emas_asal', type: 'string', example: 'Antam'),
-                    new OA\Property(property: 'kadar', type: 'integer', example: '24'),
+                    new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                     new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                     new OA\Property(property: 'jumlah', type: 'number', example: 1),
                     new OA\Property(property: 'harga_beli', type: 'number', example: 1250000)
@@ -419,8 +419,8 @@ class HargaEmasApi extends Controller
                             type: 'object',
                             properties: [
                                 new OA\Property(property: 'id', type: 'integer', example: 1),
-                                new OA\Property(property: 'emas_asal', type: 'string', example: 'Antam'),
-                                new OA\Property(property: 'kadar', type: 'integer', example: '24'),
+                                new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
+                                new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                                 new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                                 new OA\Property(property: 'jumlah', type: 'number', example: 1),
                                 new OA\Property(property: 'harga_beli', type: 'number', example: 1250000)
@@ -506,10 +506,10 @@ class HargaEmasApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['emas_asal', 'kadar', 'satuan', 'jumlah', 'harga_beli'],
+                required: ['emas_asal_id', 'kadar_id', 'satuan', 'jumlah', 'harga_beli'],
                 properties: [
-                    new OA\Property(property: 'emas_asal', type: 'string', example: 'Antam'),
-                    new OA\Property(property: 'kadar', type: 'integer', example: 24),
+                    new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                     new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                     new OA\Property(property: 'jumlah', type: 'number', example: 1),
                     new OA\Property(property: 'harga_beli', type: 'number', example: 1260000)
@@ -529,13 +529,16 @@ class HargaEmasApi extends Controller
                             type: 'object',
                             properties: [
                                 new OA\Property(property: 'id', type: 'integer', example: 1),
-                                new OA\Property(property: 'emas_asal', type: 'string', example: 'Antam'),
-                                new OA\Property(property: 'kadar', type: 'integer', example: 24),
+                                new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
+                                new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                                 new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                                 new OA\Property(property: 'jumlah', type: 'number', example: 1),
+                                new OA\Property(property: 'sumber', type: 'string', example: 'Official'),
                                 new OA\Property(property: 'harga_beli', type: 'number', example: 1260000),
                                 new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-07-01T00:00:00.000000Z'),
-                                new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', example: '2026-07-02T00:00:00.000000Z')
+                                new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', example: '2026-07-02T00:00:00.000000Z'),
+                                new OA\Property(property: 'created_by', type: 'string', example: 'Rina'),
+                                new OA\Property(property: 'updated_by', type: 'string', example: 'Rina')
                             ]
                         )
                     ]

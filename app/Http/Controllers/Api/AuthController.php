@@ -99,6 +99,17 @@ class AuthController extends Controller
 
         $token = $user->createToken('api-token')->plainTextToken;
 
+        //buat aktivitas login pembelian
+        \App\Models\Aktivitas\Aktivitas::create([
+            'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Authentication')->first()->id,
+            'tipe' => 'login',
+            'user_id' => $user->id,
+            'toko_id' => $user->tokos->first()->id,
+            'judul' => $user->name . ' Masuk ke aplikasi Pembelian',
+            'keterangan' => $user->tokos->first()->name,
+
+        ]);
+
         return $this->apiResponseOk(
             data: [
                 'token' => $token,
@@ -123,7 +134,7 @@ class AuthController extends Controller
         }
 
         //login internal hanya user dengan role super-admin atau owner
-        if (! $user->hasRole(['super-admin', 'owner'])) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('owner')) {
             return $this->apiResponseUnauthorized(
                 message: 'You do not have permission to login Aplikasi Internal.'
             );
