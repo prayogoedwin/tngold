@@ -312,7 +312,7 @@ class UserController extends Controller
         $user->save();
 
         //logout the user after password change
-        auth()->logout();
+        // auth()->logout();
 
         return $this->apiResponseOk(
             data: $user->transformed(),
