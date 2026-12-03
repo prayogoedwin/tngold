@@ -46,6 +46,12 @@ class HargaEmas extends Model
             $model->name = \App\Models\HargaEmas\HargaEmasEmasAsal::find($model->emas_asal_id)->name
                 . ' ' . $model->kadar->name;
 
+            
+        });
+
+        static::created(function ($model) {
+            $model->recordHargaHistory();
+
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
@@ -56,10 +62,6 @@ class HargaEmas extends Model
                 //Rina membuat pembelian $model->name
                 'keterangan' => $user->name . ' membuat harga emas ' . $model->name,
             ]);
-        });
-
-        static::created(function ($model) {
-            $model->recordHargaHistory();
         });
 
         static::updating(function ($model) {

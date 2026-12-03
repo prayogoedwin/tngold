@@ -37,6 +37,10 @@ class HargaEmasEmasAsal extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
+            
+        });
+
+        static::created(function ($model) {
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
@@ -46,10 +50,6 @@ class HargaEmasEmasAsal extends Model
                 'data_id' => $model->id,
                 'keterangan' => $user->name . ' membuat emas asal ' . $model->name,
             ]);
-        });
-
-        static::created(function ($model) {
-            $model->recordHargaHistory();
         });
 
         static::updating(function ($model) {

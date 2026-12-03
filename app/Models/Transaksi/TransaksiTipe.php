@@ -81,7 +81,7 @@ class TransaksiTipe extends Model
         return [
             'parent' => null,
             'table' => 'transaksi-tipes',
-            'title' => 'Kategori Transaksi',
+            'title' => 'Tipe Transaksi',
             'table_has_actions' => true,
             'table_has_timestamps' => false,
             'index_has_download' => false,
@@ -93,7 +93,7 @@ class TransaksiTipe extends Model
                     'display_value' => 'name',
                     'type' => 'string',
                     'validation' => 'required|string|max:255',
-                    'label' => 'Nama Kategori',
+                    'label' => 'Nama Tipe',
                     'required' => true,
                     'inTable' => true,
                     'inCreateForm' => true,

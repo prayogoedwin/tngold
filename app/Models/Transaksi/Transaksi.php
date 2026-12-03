@@ -49,6 +49,9 @@ class Transaksi extends Model
             $count = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
             $model->kode = $t . $p . '#' . $count;
 
+        });
+
+        static::created(function ($model) {
             //buat aktivitas
             if (auth()->check()) {
                 $user = auth()->user();
@@ -60,7 +63,6 @@ class Transaksi extends Model
                     'keterangan' => $user->name . ' membuat transaksi ' . $model->kode,
                 ]);
             }
-
         });
 
         static::updating(function ($model) {
