@@ -96,6 +96,14 @@ class RolePermissionSeeder extends Seeder
             'edit-app-versions',
             'download-app-versions',
             'delete-app-versions',
+
+            //aktivitas
+            'view-aktivitas',
+            'show-aktivitas',
+            'create-aktivitas',
+            'edit-aktivitas',
+            'download-aktivitas',
+            'delete-aktivitas',
         ];
 
         foreach ($permissions as $permissionName) {
@@ -170,6 +178,13 @@ class RolePermissionSeeder extends Seeder
                 'edit-app-versions',
                 'download-app-versions',
                 'delete-app-versions',
+
+                'view-aktivitas',
+                'show-aktivitas',
+                'create-aktivitas',
+                'edit-aktivitas',
+                'download-aktivitas',
+                'delete-aktivitas',
             ])->pluck('id')
         );
 
@@ -181,6 +196,14 @@ class RolePermissionSeeder extends Seeder
                 'edit-pembelians',
                 'download-pembelians',
                 'delete-pembelians',
+
+                //transaksis
+                'view-transaksis',
+                'show-transaksis',
+                'create-transaksis',
+                'edit-transaksis',
+                'download-transaksis',
+                'delete-transaksis',
             ])->pluck('id')
         );
 

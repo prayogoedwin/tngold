@@ -35,6 +35,15 @@ class HargaEmasKadar extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'creating',
+                'database' => 'harga_emas_kadars',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' membuat kadar ' . $model->name,
+            ]);
         });
 
         static::created(function ($model) {
@@ -45,6 +54,15 @@ class HargaEmasKadar extends Model
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'editing',
+                'database' => 'harga_emas_kadars',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' mengedit kadar ' . $model->name,
+            ]);
         });
         static::updated(function ($model) {
             // History hanya dibuat jika harga_beli berubah
@@ -59,6 +77,15 @@ class HargaEmasKadar extends Model
                 $model->deleted_by = auth()->id();
                 $model->save();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'deleting',
+                'database' => 'harga_emas_kadars',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' menghapus kadar ' . $model->name,
+            ]);
         });
     }
 

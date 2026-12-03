@@ -132,7 +132,7 @@ class TransaksiApi extends Controller
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
         $searchQuery = $request->string('search');
-        $tipe = $request->string('tipe');
+        $tipe = $request->integer('tipe');
 
 
         $user = $request->user();
@@ -140,16 +140,14 @@ class TransaksiApi extends Controller
 
         $transaksis = Transaksi::where('toko_id', $toko_id);
 
-        if ($tipe != '') {
-            // input tipe bisa 1,2 atau juga IN/OUT
-            $tipevalue = (string) $tipe == '1' ? 'IN' : ((string) $tipe == '2' ? 'OUT' : strtoupper((string) $tipe));
-            $transaksis->where('type', $tipevalue);
+        if ($tipe) {
+            
+            $transaksis->where('transaksi_tipe_id', $tipe);
         }
 
         if ($searchQuery != '') {
             $transaksis->where(function ($query) use ($searchQuery) {
                 $query->where('kode', 'like', "%{$searchQuery}%")
-                    ->orWhere('type', 'like', "%{$searchQuery}%")
                     ->orWhere('keterangan', 'like', "%{$searchQuery}%")
                     ->orWhere('tanggal', 'like', "%{$searchQuery}%")
                     ->orWhere('nominal', 'like', "%{$searchQuery}%")
@@ -183,19 +181,16 @@ class TransaksiApi extends Controller
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
 
-        $tipe = $request->string('tipe');
+        $tipe = $request->integer('tipe');
         $searchQuery = $request->string('search');
 
-        if ($tipe != '') {
-            // input tipe bisa 1,2 atau juga IN/OUT
-            $tipevalue = (string) $tipe == '1' ? 'IN' : ((string) $tipe == '2' ? 'OUT' : strtoupper((string) $tipe));
-            $transaksis->where('type', $tipevalue);
+        if ($tipe) {
+            $transaksis->where('transaksi_tipe_id', $tipe);
         }
 
         if ($searchQuery != '') {
             $transaksis->where(function ($query) use ($searchQuery) {
                 $query->where('kode', 'like', "%{$searchQuery}%")
-                    ->orWhere('type', 'like', "%{$searchQuery}%")
                     ->orWhere('keterangan', 'like', "%{$searchQuery}%")
                     ->orWhere('tanggal', 'like', "%{$searchQuery}%")
                     ->orWhere('nominal', 'like', "%{$searchQuery}%")

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AktivitasApi;
 use App\Http\Controllers\Api\AppVersionApi;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HargaEmasApi;
@@ -153,6 +154,14 @@ Route::prefix('internal')->group(function () {
         Route::get('app-versions/{appVersion}', [AppVersionApi::class, 'show'])->middleware('permission:show-app-versions');
         Route::put('app-versions/{appVersion}', [AppVersionApi::class, 'update'])->middleware('permission:edit-app-versions');
         Route::delete('app-versions/{appVersion}', [AppVersionApi::class, 'destroy'])->middleware('permission:delete-app-versions');
+
+        //aktivitas
+        Route::get('aktivitas', [AktivitasApi::class, 'index'])->middleware('permission:view-aktivitas');
+        Route::post('aktivitas', [AktivitasApi::class, 'store'])->middleware('permission:create-aktivitas');
+        Route::get('aktivitas/{aktivitas}', [AktivitasApi::class, 'show'])->middleware('permission:show-aktivitas');
+        Route::put('aktivitas/{aktivitas}', [AktivitasApi::class, 'update'])->middleware('permission:edit-aktivitas');
+        Route::delete('aktivitas/{aktivitas}', [AktivitasApi::class, 'destroy'])->middleware('permission:delete-aktivitas');
+
 
         //master
         Route::get('emas-asals', [MasterApi::class, 'getEmasAsal']);

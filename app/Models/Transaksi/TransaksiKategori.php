@@ -31,11 +31,33 @@ class TransaksiKategori extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'creating',
+                    'database' => 'transaksi_kategoris',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' membuat kategori transaksi ' . $model->name,
+                ]);
+            }
         });
 
         static::updating(function ($model) {
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
+            }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'editing',
+                    'database' => 'transaksi_kategoris',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' mengedit kategori transaksi ' . $model->name,
+                ]);
             }
         });
 
@@ -43,6 +65,17 @@ class TransaksiKategori extends Model
             if (auth()->check()) {
                 $model->deleted_by = auth()->id();
                 $model->save();
+            }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'deleting',
+                    'database' => 'transaksi_kategoris',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' menghapus kategori transaksi ' . $model->name,
+                ]);
             }
         });
     }

@@ -27,11 +27,33 @@ class TransaksiTipe extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'creating',
+                    'database' => 'transaksi_tipes',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' membuat tipe transaksi ' . $model->name,
+                ]);
+            }
         });
 
         static::updating(function ($model) {
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
+            }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'editing',
+                    'database' => 'transaksi_tipes',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' mengedit tipe transaksi ' . $model->name,
+                ]);
             }
         });
 
@@ -40,6 +62,17 @@ class TransaksiTipe extends Model
                 $model->deleted_by = auth()->id();
                 $model->save();
             }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'deleting',
+                    'database' => 'transaksi_tipes',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' menghapus tipe transaksi ' . $model->name,
+                ]);
+            }
         });
     }
 
@@ -47,7 +80,7 @@ class TransaksiTipe extends Model
     {
         return [
             'parent' => null,
-            'table' => 'transaksi-kategoris',
+            'table' => 'transaksi-tipes',
             'title' => 'Kategori Transaksi',
             'table_has_actions' => true,
             'table_has_timestamps' => false,

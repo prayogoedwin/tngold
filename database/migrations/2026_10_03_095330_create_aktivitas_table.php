@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('tipe'); // ['Login', 'Creating', 'Editing', 'Deleting']
             $table->string('database'); //['transaksi', 'pembelian', 'master', ...]
+            $table->integer('data_id'); // ID of the record being acted upon
             $table->timestamp('waktu');
             $table->string('keterangan');
             $table->timestamps();

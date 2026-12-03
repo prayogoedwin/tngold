@@ -45,6 +45,17 @@ class HargaEmas extends Model
             //auto generate name based on emas_asal_id, kadar, and satuan
             $model->name = \App\Models\HargaEmas\HargaEmasEmasAsal::find($model->emas_asal_id)->name
                 . ' ' . $model->kadar->name;
+
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'creating',
+                'database' => 'harga_emas',
+                'data_id' => $model->id,
+                //Rina membuat pembelian $model->name
+                'keterangan' => $user->name . ' membuat harga emas ' . $model->name,
+            ]);
         });
 
         static::created(function ($model) {
@@ -55,6 +66,15 @@ class HargaEmas extends Model
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'editing',
+                'database' => 'harga_emas',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' mengedit harga emas ' . $model->name,
+            ]);
         });
         static::updated(function ($model) {
             // History hanya dibuat jika harga_beli berubah
@@ -69,6 +89,15 @@ class HargaEmas extends Model
                 $model->deleted_by = auth()->id();
                 $model->save();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'deleting',
+                'database' => 'harga_emas',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' menghapus harga emas ' . $model->name,
+            ]);
         });
     }
 

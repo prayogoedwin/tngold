@@ -49,11 +49,34 @@ class Transaksi extends Model
             $count = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
             $model->kode = $t . $p . '#' . $count;
 
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'creating',
+                    'database' => 'transaksis',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' membuat transaksi ' . $model->kode,
+                ]);
+            }
+
         });
 
         static::updating(function ($model) {
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
+            }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'editing',
+                    'database' => 'transaksis',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' mengedit transaksi ' . $model->kode,
+                ]);
             }
         });
 
@@ -61,6 +84,17 @@ class Transaksi extends Model
             if (auth()->check()) {
                 $model->deleted_by = auth()->id();
                 $model->save();
+            }
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'deleting',
+                    'database' => 'transaksis',
+                    'data_id' => $model->id,
+                    'keterangan' => $user->name . ' menghapus transaksi ' . $model->kode,
+                ]);
             }
         });
     }

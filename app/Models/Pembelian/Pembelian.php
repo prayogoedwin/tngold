@@ -53,6 +53,15 @@ class Pembelian extends Model
                 $model->no_invoice = $no_invoice;
                 $model->save();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'creating',
+                'database' => 'pembelians',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' membuat pembelian ' . $model->no_invoice,
+            ]);
         });
 
 
@@ -62,6 +71,15 @@ class Pembelian extends Model
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'editing',
+                'database' => 'pembelians',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' mengedit pembelian ' . $model->no_invoice,
+            ]);
         });
         
 
@@ -71,6 +89,15 @@ class Pembelian extends Model
                 $model->deleted_by = auth()->id();
                 $model->save();
             }
+            //buat aktivitas
+            $user = auth()->user();
+            \App\Models\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'deleting',
+                'database' => 'pembelians',
+                'data_id' => $model->id,
+                'keterangan' => $user->name . ' menghapus pembelian ' . $model->no_invoice,
+            ]);
         });
     }
 
