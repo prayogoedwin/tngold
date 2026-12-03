@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Transaksi\Transaksi;
 use App\Models\Transaksi\TransaksiKategori;
+use App\Models\Transaksi\TransaksiTipe;
 use OpenApi\Attributes as OA;
 
 class TransaksiApi extends Controller
@@ -494,14 +495,15 @@ class TransaksiApi extends Controller
 
         //validasi tambahan
         $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
-        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+        $choosenTransaksiTipe = TransaksiTipe::find($validatedData['transaksi_tipe_id']);
+        if ($choosenTransaksiKategori->type !== $choosenTransaksiTipe->name) {
             return $this->apiResponseError(
                 message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
                 status: 422
             );
         }
         //jika type transaksi adalah OUT, pastikan nominal tidak melebihi saldo saat ini
-        if ($validatedData['type'] === 'OUT') {
+        if ($choosenTransaksiTipe->name === 'OUT') {
             $currentSaldo = (new Transaksi())->currentSaldo($validatedData['toko_id']);
             if ($validatedData['nominal'] > $currentSaldo) {
                 return $this->apiResponseError(
@@ -532,14 +534,15 @@ class TransaksiApi extends Controller
 
         //validasi tambahan
         $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
-        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+        $choosenTransaksiTipe = TransaksiTipe::find($validatedData['transaksi_tipe_id']);
+        if ($choosenTransaksiKategori->type !== $choosenTransaksiTipe->name) {
             return $this->apiResponseError(
                 message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
                 status: 422
             );
         }
         //jika type transaksi adalah OUT, pastikan nominal tidak melebihi saldo saat ini
-        if ($validatedData['type'] === 'OUT') {
+        if ($choosenTransaksiTipe->name === 'OUT') {
             $currentSaldo = (new Transaksi())->currentSaldo($validatedData['toko_id']);
             if ($validatedData['nominal'] > $currentSaldo) {
                 return $this->apiResponseError(
