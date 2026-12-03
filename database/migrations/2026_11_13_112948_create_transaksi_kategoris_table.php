@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->enum('type', ['IN', 'OUT']);
+            $table->string('keterangan')->nullable();
             $table->timestamps();
             $table->softDeletes();
             $table->foreignId('created_by')->constrained('users')->onDelete('cascade');

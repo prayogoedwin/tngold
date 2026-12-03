@@ -16,6 +16,7 @@ class TransaksiKategori extends Model
     protected $fillable = [
         'name',
         'type',
+        'keterangan',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -121,6 +122,19 @@ class TransaksiKategori extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
+                [
+                    'name' => 'keterangan',
+                    'data' => 'keterangan',
+                    'display_value' => 'keterangan',
+                    'type' => 'string',
+                    'validation' => 'nullable|string|max:255',
+                    'label' => 'Keterangan',
+                    'required' => false,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
 
 
             ]
@@ -133,6 +147,7 @@ class TransaksiKategori extends Model
             'id' => $this->id,
             'name' => $this->name,
             'type' => $this->type,
+            'keterangan' => $this->keterangan,
 
         ];
     }

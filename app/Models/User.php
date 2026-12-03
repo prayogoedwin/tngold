@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -84,6 +85,16 @@ class User extends Authenticatable
     public function rolesOne()
     {
         return $this->belongsToMany(Role::class)->first();
+    }
+
+    public function fcmTokens(): HasMany
+    {
+        return $this->hasMany(FcmToken::class);
+    }
+
+    public function fcmToken()
+    {
+        return $this->hasOne(FcmToken::class);
     }
 
     public function hasRole(string $role): bool

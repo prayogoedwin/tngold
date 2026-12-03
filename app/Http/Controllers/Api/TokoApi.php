@@ -23,6 +23,31 @@ class TokoApi extends Controller
         description: 'Retrieves all stores. The response is a plain array without a message or data wrapper. Requires the view-tokos permission.',
         tags: ['Toko'],
         security: [['bearerAuth' => []]],
+        parameters: [
+
+            new OA\Parameter(
+                name: 'per_page',
+                description: 'Number of items per page',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 10)
+            ),
+            new OA\Parameter(
+                name: 'page',
+                description: 'Page number',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'search',
+                description: 'Filter by search term',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'string', example: 'Toko Emas')
+            ),
+            
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -63,11 +88,29 @@ class TokoApi extends Controller
             )
         ]
     )]
-    public function index()
+    public function index(Request $request)
     {
-        $tokos = Toko::all();
+        $per_page = $request->integer('per_page', 10);
+        $page = $request->integer('page', 1);
+
+        $query = Toko::query();
+
+        if ($search = $request->string('search')) {
+            $query->where('name', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
+        }
+
+        $tokos = $query->paginate($per_page, ['*'], 'page', $page);
+
+        $data = $tokos->getCollection()
+            ->map(
+                fn(Toko $a) =>
+                $a->transformed()
+            );
         return $this->apiResponseOk(
-            data: $tokos->map->transformed(),
+            data: $data,
             message: 'Tokos retrieved successfully.'
         );
     }

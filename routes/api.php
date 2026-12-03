@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AktivitasApi;
 use App\Http\Controllers\Api\AppVersionApi;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FcmTokenApi;
 use App\Http\Controllers\Api\HargaEmasApi;
 use App\Http\Controllers\Api\MasterApi;
 use App\Http\Controllers\Api\PembelianApi;
@@ -84,6 +85,12 @@ Route::prefix('pembelian')->group(function () {
         Route::put('aktivitas/{aktivitas}', [AktivitasApi::class, 'update'])->middleware('permission:edit-aktivitas');
         Route::delete('aktivitas/{aktivitas}', [AktivitasApi::class, 'destroy'])->middleware('permission:delete-aktivitas');
 
+        //fcm tokens
+        Route::get('fcm-tokens', [FcmTokenApi::class, 'index'])->middleware('permission:view-fcm-tokens');
+        Route::post('fcm-tokens', [FcmTokenApi::class, 'store'])->middleware('permission:create-fcm-tokens');
+        Route::get('fcm-tokens/{user_id}', [FcmTokenApi::class, 'show'])->middleware('permission:show-fcm-tokens');
+        Route::delete('fcm-tokens/{user_id}', [FcmTokenApi::class, 'destroy'])->middleware('permission:delete-fcm-tokens');
+
         //master
         Route::get('emas-asals', [MasterApi::class, 'getEmasAsal']);
         Route::get('kadars', [MasterApi::class, 'getKadar']);
@@ -99,7 +106,7 @@ Route::prefix('internal')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [UserController::class, 'me']);
-        Route::get('/users', [UserController::class, 'index'])->middleware('role:admin');
+        Route::get('/users', [UserController::class, 'index'])->middleware('permission:view-users');
         Route::post('/update-password', [UserController::class, 'updatePassword']);
 
         // - cek harga

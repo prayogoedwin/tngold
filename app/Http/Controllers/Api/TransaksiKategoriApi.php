@@ -27,6 +27,31 @@ class TransaksiKategoriApi extends Controller
         description: 'Retrieves all transaction categories. The response is a plain array without a message or data wrapper. Requires the view-transaksi-kategoris permission.',
         tags: ['Transaksi Kategori'],
         security: [['bearerAuth' => []]],
+        parameters: [
+
+            new OA\Parameter(
+                name: 'per_page',
+                description: 'Number of items per page',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 10)
+            ),
+            new OA\Parameter(
+                name: 'page',
+                description: 'Page number',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+            new OA\Parameter(
+                name: 'search',
+                description: 'Filter by search term',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'string', example: 'Toko Emas')
+            ),
+            
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -38,9 +63,8 @@ class TransaksiKategoriApi extends Controller
                         properties: [
                             new OA\Property(property: 'id', type: 'integer', example: 1),
                             new OA\Property(property: 'name', type: 'string', example: 'Toko Emas Sejahtera'),
-                            new OA\Property(property: 'code', type: 'string', nullable: true, example: 'TK-001'),
-                            new OA\Property(property: 'address', type: 'string', nullable: true, example: 'Jl. Pemuda No. 10, Semarang'),
-                            new OA\Property(property: 'phone', type: 'string', nullable: true, example: '081234567890')
+                            new OA\Property(property: 'type', type: 'string', example: 'IN'),
+                            new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Keterangan tambahan')
                         ]
                     )
                 )
@@ -67,11 +91,29 @@ class TransaksiKategoriApi extends Controller
             )
         ]
     )]
-    public function index()
+    public function index(Request $request)
     {
-        $transaksiKategoris = TransaksiKategori::all();
+        $per_page = $request->integer('per_page', 10);
+        $page = $request->integer('page', 1);
+
+        $query = TransaksiKategori::query();
+
+        if ($search = $request->string('search')) {
+            $query->where('name', 'like', "%{$search}%")
+                  ->orWhere('type', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%");
+        }
+
+        $transaksiKategoris = $query->paginate($per_page, ['*'], 'page', $page);
+
+        $data = $transaksiKategoris->getCollection()
+            ->map(
+                fn(TransaksiKategori $a) =>
+                $a->transformed()
+            );
+
         return $this->apiResponseOk(
-            data: $transaksiKategoris->map->transformed(),
+            data: $data,
             message: 'Transaksi Kategoris retrieved successfully.'
         );
     }
@@ -105,8 +147,8 @@ class TransaksiKategoriApi extends Controller
                             properties: [
                                 new OA\Property(property: 'id', type: 'integer', example: 1),
                                 new OA\Property(property: 'name', type: 'string', example: 'Kategori Transaksi 1'),
-                                new OA\Property(property: 'code', type: 'string', nullable: true, example: 'KT-001'),
-                                new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
+                                new OA\Property(property: 'type', type: 'string', nullable: true, example: 'IN'),
+                                new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
                             ]
                         )
                     ]
@@ -163,10 +205,11 @@ class TransaksiKategoriApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['name'],
+                required: ['name', 'type'],
                 properties: [
                     new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Toko Emas Sejahtera'),
-                    new OA\Property(property: 'code', type: 'string', maxLength: 255, nullable: true, example: 'TK-001'),
+                    new OA\Property(property: 'type', type: 'string', maxLength: 255, nullable: true, example: 'IN'),
+                    new OA\Property(property: 'keterangan', type: 'string', maxLength: 255, nullable: true, example: 'Deskripsi kategori transaksi 1'),
                     new OA\Property(property: 'address', type: 'string', maxLength: 255, nullable: true, example: 'Jl. Pemuda No. 10, Semarang'),
                     new OA\Property(property: 'phone', type: 'string', maxLength: 255, nullable: true, example: '081234567890')
                 ]
@@ -186,9 +229,8 @@ class TransaksiKategoriApi extends Controller
                             properties: [
                                 new OA\Property(property: 'id', type: 'integer', example: 1),
                                 new OA\Property(property: 'name', type: 'string', example: 'Toko Emas Sejahtera'),
-                                new OA\Property(property: 'code', type: 'string', nullable: true, example: 'TK-001'),
-                                new OA\Property(property: 'address', type: 'string', nullable: true, example: 'Jl. Pemuda No. 10, Semarang'),
-                                new OA\Property(property: 'phone', type: 'string', nullable: true, example: '081234567890')
+                                new OA\Property(property: 'type', type: 'string', nullable: true, example: 'IN'),
+                                new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
                             ]
                         )
                     ]
@@ -273,12 +315,11 @@ class TransaksiKategoriApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['name'],
+                required: ['name', 'type'],
                 properties: [
                     new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Toko Emas Sejahtera Baru'),
-                    new OA\Property(property: 'code', type: 'string', maxLength: 255, nullable: true, example: 'TK-001'),
-                    new OA\Property(property: 'address', type: 'string', maxLength: 255, nullable: true, example: 'Jl. Pandanaran No. 5, Semarang'),
-                    new OA\Property(property: 'phone', type: 'string', maxLength: 255, nullable: true, example: '081298765432')
+                    new OA\Property(property: 'type', type: 'string', maxLength: 255, nullable: true, example: 'IN'),
+                    new OA\Property(property: 'keterangan', type: 'string', maxLength: 255, nullable: true, example: 'Deskripsi kategori transaksi 1')
                 ]
             )
         ),
@@ -296,9 +337,8 @@ class TransaksiKategoriApi extends Controller
                             properties: [
                                 new OA\Property(property: 'id', type: 'integer', example: 1),
                                 new OA\Property(property: 'name', type: 'string', example: 'Toko Emas Sejahtera Baru'),
-                                new OA\Property(property: 'code', type: 'string', nullable: true, example: 'TK-001'),
-                                new OA\Property(property: 'address', type: 'string', nullable: true, example: 'Jl. Pandanaran No. 5, Semarang'),
-                                new OA\Property(property: 'phone', type: 'string', nullable: true, example: '081298765432')
+                                new OA\Property(property: 'type', type: 'string', nullable: true, example: 'IN'),
+                                new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
                             ]
                         )
                     ]

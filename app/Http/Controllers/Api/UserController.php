@@ -19,13 +19,29 @@ class UserController extends Controller
         tags: ['User Management'],
         security: [['bearerAuth' => []]],
         parameters: [
+
+            new OA\Parameter(
+                name: 'per_page',
+                description: 'Number of items per page',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 10)
+            ),
             new OA\Parameter(
                 name: 'page',
                 description: 'Page number',
                 in: 'query',
                 required: false,
                 schema: new OA\Schema(type: 'integer', example: 1)
-            )
+            ),
+            new OA\Parameter(
+                name: 'search',
+                description: 'Filter by search term',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'string', example: 'Toko Emas')
+            ),
+            
         ],
         responses: [
             new OA\Response(
@@ -112,12 +128,32 @@ class UserController extends Controller
             )
         ]
     )]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $users = User::with('roles.permissions')->paginate(15);
+        $per_page = $request->integer('per_page', 10);
+        $page = $request->integer('page', 1);
+
+        $query = User::query();
+
+        if ($search = $request->string('search')) {
+            $query->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ;
+        }
+
+        //super admin harus dihiden
+        $query->where('id', '!=', 1); 
+
+        $users = $query->paginate($per_page, ['*'], 'page', $page);
+
+        $data = $users->getCollection()
+            ->map(
+                fn(User $a) =>
+                $a->transformed()
+            );
 
         return $this->apiResponseOk(
-            data: $users->map(fn($user) => $user->transformed()),
+            data: $data,
             message: 'Users retrieved successfully.'
         );
     }
@@ -183,6 +219,116 @@ class UserController extends Controller
         return $this->apiResponseOk(
             data: $request->user()->transformed(),
             message: 'User retrieved successfully.'
+        );
+    }
+
+    #[OA\Post(
+        path: '/users',
+        operationId: 'createUser',
+        summary: 'Create user',
+        description: 'Creates a new user. Requires the create-users permission.',
+        tags: ['User Management'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                type: 'object',
+                required: ['name', 'email', 'password'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Toko Emas Sejahtera'),
+                    new OA\Property(property: 'email', type: 'string', maxLength: 255, example: 'user@example.com'),
+                    new OA\Property(property: 'password', type: 'string', maxLength: 255, example: 'password123'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User created successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'User created successfully.'),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 1),
+                                new OA\Property(property: 'name', type: 'string', example: 'Toko Emas Sejahtera'),
+                                new OA\Property(property: 'type', type: 'string', nullable: true, example: 'IN'),
+                                new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission create-users',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden - missing permission create-users')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation error',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'The name field is required.'),
+                        new OA\Property(
+                            property: 'errors',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(
+                                    property: 'name',
+                                    type: 'array',
+                                    items: new OA\Items(type: 'string', example: 'The name field is required.')
+                                )
+                            ]
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
+    public function storeUser(Request $request)
+    {
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|password',
+            'role_id' => 'required|integer|exists:roles,id',
+            'toko_id' => 'nullable|integer|exists:tokos,id'
+        ]);
+
+        $user = User::create([
+            'name' => $validatedData['name'],
+            'email' => $validatedData['email'],
+            'password' => bcrypt($validatedData['password']),
+        ]);
+
+        $user->roles()->sync([$validatedData['role_id']]);
+        if (isset($validatedData['toko_id'])) {
+            $user->tokos()->sync([$validatedData['toko_id']]);
+        }
+
+        return $this->apiResponseOk(
+            data: $user->transformed(),
+            message: 'User created successfully.'
         );
     }
 
