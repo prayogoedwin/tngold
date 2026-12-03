@@ -4,7 +4,7 @@ namespace App\Models\Pivot;
 
 use App\Models\Pembelian\Pembelian;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Transaksi;
+use App\Models\Transaksi\Transaksi;
 
 class TransaksiPembelian extends Model
 {
