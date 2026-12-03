@@ -76,6 +76,13 @@ Route::prefix('pembelian')->group(function () {
         Route::put('app-versions/{appVersion}', [AppVersionApi::class, 'update'])->middleware('permission:edit-pembelians');
         Route::delete('app-versions/{appVersion}', [AppVersionApi::class, 'destroy'])->middleware('permission:delete-pembelians');
 
+        //aktivitas
+        Route::get('aktivitas', [AktivitasApi::class, 'index'])->middleware('permission:view-aktivitas');
+        Route::post('aktivitas', [AktivitasApi::class, 'store'])->middleware('permission:create-aktivitas');
+        Route::get('aktivitas/{aktivitas}', [AktivitasApi::class, 'show'])->middleware('permission:show-aktivitas');
+        Route::put('aktivitas/{aktivitas}', [AktivitasApi::class, 'update'])->middleware('permission:edit-aktivitas');
+        Route::delete('aktivitas/{aktivitas}', [AktivitasApi::class, 'destroy'])->middleware('permission:delete-aktivitas');
+
         //master
         Route::get('emas-asals', [MasterApi::class, 'getEmasAsal']);
         Route::get('kadars', [MasterApi::class, 'getKadar']);

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('transaksi_kategori_id')->constrained('transaksi_kategoris')->onDelete('cascade');
             $table->foreignId('toko_id')->constrained('tokos')->onDelete('cascade');
             $table->double('nominal');
-            $table->string('keterangan');
+            $table->string('keterangan')->nullable();
             $table->timestamp('tanggal')->useCurrent();
             $table->timestamps();
             $table->softDeletes();
