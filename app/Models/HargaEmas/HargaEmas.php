@@ -3,6 +3,7 @@
 namespace App\Models\HargaEmas;
 
 use App\Models\HargaEmas\HargaEmasHistory;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -210,10 +211,21 @@ class HargaEmas extends Model
             'harga_beli' => $this->harga_beli,
             'keterangan' => $this->keterangan,
             'created_at' => $this->created_at,
+            'created_by' => $this->createdBy->name,
             'updated_at' => $this->updated_at,
+            'updated_by' => $this->updatedBy->name,
         ];
     }
 
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
 
     public function emasAsal()
