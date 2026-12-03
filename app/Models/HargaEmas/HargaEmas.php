@@ -53,14 +53,13 @@ class HargaEmas extends Model
             $model->recordHargaHistory();
 
             //buat aktivitas
-            $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->created_by,
                 'tipe' => 'creating',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,
                 //Rina membuat pembelian $model->name
-                'keterangan' => $user->name . ' membuat harga emas ' . $model->name,
+                'keterangan' => $model->createdBy->name . ' membuat harga emas ' . $model->name,
             ]);
         });
 
@@ -71,7 +70,7 @@ class HargaEmas extends Model
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->updated_by,
                 'tipe' => 'editing',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,
@@ -94,7 +93,7 @@ class HargaEmas extends Model
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->deleted_by,
                 'tipe' => 'deleting',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,

@@ -4,7 +4,8 @@ namespace App\Models\Transaksi;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\User;
+use App\Models\Aktivitas;
 class TransaksiTipe extends Model
 {
     use SoftDeletes;
@@ -27,17 +28,16 @@ class TransaksiTipe extends Model
                 $model->created_by = auth()->id();
                 $model->updated_by = auth()->id();
             }
-            //buat aktivitas
-            if (auth()->check()) {
-                $user = auth()->user();
-                \App\Models\Aktivitas::create([
-                    'user_id' => auth()->id(),
-                    'tipe' => 'creating',
-                    'database' => 'transaksi_tipes',
-                    'data_id' => $model->id,
-                    'keterangan' => $user->name . ' membuat tipe transaksi ' . $model->name,
-                ]);
-            }
+            
+        });
+        static::created(function ($model) {
+            \App\Models\Aktivitas::create([
+                'user_id' => $model->created_by,
+                'tipe' => 'creating',
+                'database' => 'transaksi_tipes',
+                'data_id' => $model->id,
+                'keterangan' => $model->createdBy->name . ' membuat tipe transaksi ' . $model->name,
+            ]);
         });
 
         static::updating(function ($model) {
@@ -114,6 +114,21 @@ class TransaksiTipe extends Model
             'name' => $this->name,
             
         ];
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function transaksis()

@@ -54,13 +54,12 @@ class Transaksi extends Model
         static::created(function ($model) {
             //buat aktivitas
             if (auth()->check()) {
-                $user = auth()->user();
                 \App\Models\Aktivitas::create([
-                    'user_id' => auth()->id(),
+                    'user_id' => $model->created_by,
                     'tipe' => 'creating',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
-                    'keterangan' => $user->name . ' membuat transaksi ' . $model->kode,
+                    'keterangan' => $model->createdBy->name . ' membuat transaksi ' . $model->kode,
                 ]);
             }
         });
@@ -71,13 +70,12 @@ class Transaksi extends Model
             }
             //buat aktivitas
             if (auth()->check()) {
-                $user = auth()->user();
                 \App\Models\Aktivitas::create([
-                    'user_id' => auth()->id(),
+                    'user_id' => $model->updated_by,
                     'tipe' => 'editing',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
-                    'keterangan' => $user->name . ' mengedit transaksi ' . $model->kode,
+                    'keterangan' => $model->updatedBy->name . ' mengedit transaksi ' . $model->kode,
                 ]);
             }
         });
@@ -89,13 +87,12 @@ class Transaksi extends Model
             }
             //buat aktivitas
             if (auth()->check()) {
-                $user = auth()->user();
                 \App\Models\Aktivitas::create([
-                    'user_id' => auth()->id(),
+                    'user_id' => $model->deleted_by,
                     'tipe' => 'deleting',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
-                    'keterangan' => $user->name . ' menghapus transaksi ' . $model->kode,
+                    'keterangan' => $model->deletedBy->name . ' menghapus transaksi ' . $model->kode,
                 ]);
             }
         });

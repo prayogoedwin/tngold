@@ -3,6 +3,7 @@
 namespace App\Models\HargaEmas;
 
 use App\Models\HargaEmas\HargaEmasHistory;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -42,13 +43,12 @@ class HargaEmasEmasAsal extends Model
 
         static::created(function ($model) {
             //buat aktivitas
-            $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->created_by,
                 'tipe' => 'creating',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
-                'keterangan' => $user->name . ' membuat emas asal ' . $model->name,
+                'keterangan' => $model->createdBy->name . ' membuat emas asal ' . $model->name,
             ]);
         });
 
@@ -59,7 +59,7 @@ class HargaEmasEmasAsal extends Model
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->updated_by,
                 'tipe' => 'editing',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
@@ -82,7 +82,7 @@ class HargaEmasEmasAsal extends Model
             //buat aktivitas
             $user = auth()->user();
             \App\Models\Aktivitas::create([
-                'user_id' => auth()->id(),
+                'user_id' => $model->deleted_by,
                 'tipe' => 'deleting',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
@@ -128,6 +128,21 @@ class HargaEmasEmasAsal extends Model
             'id' => $this->id,
             'name' => $this->name,
         ];
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function hargaEmas()

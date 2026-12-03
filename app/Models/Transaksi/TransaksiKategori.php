@@ -4,6 +4,7 @@ namespace App\Models\Transaksi;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Transaksi\Transaksi;
+use App\Models\User;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 
@@ -20,9 +21,7 @@ class TransaksiKategori extends Model
         'deleted_by'
 
     ];
-    protected $casts = [
-        
-    ];
+    protected $casts = [];
 
     protected static function booted()
     {
@@ -42,6 +41,16 @@ class TransaksiKategori extends Model
                     'keterangan' => $user->name . ' membuat kategori transaksi ' . $model->name,
                 ]);
             }
+        });
+        static::created(function ($model) {
+            //buat aktivitas
+            \App\Models\Aktivitas::create([
+                'user_id' => $model->created_by,
+                'tipe' => 'creating',
+                'database' => 'transaksi_kategoris',
+                'data_id' => $model->id,
+                'keterangan' => $model->createdBy->name . ' membuat kategori transaksi ' . $model->name,
+            ]);
         });
 
         static::updating(function ($model) {
@@ -104,7 +113,7 @@ class TransaksiKategori extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
-                
+
                 [
                     'name' => 'type',
                     'data' => 'type',
@@ -131,8 +140,23 @@ class TransaksiKategori extends Model
             'id' => $this->id,
             'name' => $this->name,
             'type' => $this->type,
-            
+
         ];
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+    
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function transaksis()
@@ -140,7 +164,7 @@ class TransaksiKategori extends Model
         return $this->hasMany(Transaksi::class);
     }
 
-    
+
 
     public function getValidationRules(): array
     {
