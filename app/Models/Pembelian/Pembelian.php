@@ -59,6 +59,7 @@ class Pembelian extends Model
                 'tipe' => 'creating',
                 'database' => 'pembelians',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $model->createdBy->name . ' membuat pembelian ' . $model->no_invoice,
             ]);
         });
@@ -77,6 +78,7 @@ class Pembelian extends Model
                 'tipe' => 'editing',
                 'database' => 'pembelians',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' mengedit pembelian ' . $model->no_invoice,
             ]);
         });
@@ -95,6 +97,7 @@ class Pembelian extends Model
                 'tipe' => 'deleting',
                 'database' => 'pembelians',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' menghapus pembelian ' . $model->no_invoice,
             ]);
         });

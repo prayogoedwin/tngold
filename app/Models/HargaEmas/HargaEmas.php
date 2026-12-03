@@ -58,6 +58,7 @@ class HargaEmas extends Model
                 'tipe' => 'creating',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 //Rina membuat pembelian $model->name
                 'keterangan' => $model->createdBy->name . ' membuat harga emas ' . $model->name,
             ]);
@@ -74,6 +75,7 @@ class HargaEmas extends Model
                 'tipe' => 'editing',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' mengedit harga emas ' . $model->name,
             ]);
         });
@@ -97,6 +99,7 @@ class HargaEmas extends Model
                 'tipe' => 'deleting',
                 'database' => 'harga_emas',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' menghapus harga emas ' . $model->name,
             ]);
         });

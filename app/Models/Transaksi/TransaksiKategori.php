@@ -38,6 +38,7 @@ class TransaksiKategori extends Model
                     'tipe' => 'creating',
                     'database' => 'transaksi_kategoris',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $user->name . ' membuat kategori transaksi ' . $model->name,
                 ]);
             }
@@ -49,6 +50,7 @@ class TransaksiKategori extends Model
                 'tipe' => 'creating',
                 'database' => 'transaksi_kategoris',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $model->createdBy->name . ' membuat kategori transaksi ' . $model->name,
             ]);
         });
@@ -65,6 +67,7 @@ class TransaksiKategori extends Model
                     'tipe' => 'editing',
                     'database' => 'transaksi_kategoris',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $user->name . ' mengedit kategori transaksi ' . $model->name,
                 ]);
             }
@@ -83,6 +86,7 @@ class TransaksiKategori extends Model
                     'tipe' => 'deleting',
                     'database' => 'transaksi_kategoris',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $user->name . ' menghapus kategori transaksi ' . $model->name,
                 ]);
             }

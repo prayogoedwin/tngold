@@ -47,6 +47,7 @@ class HargaEmasKadar extends Model
                 'tipe' => 'creating',
                 'database' => 'harga_emas_kadars',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $model->createdBy->name . ' membuat kadar ' . $model->name,
             ]);
         });
@@ -62,6 +63,7 @@ class HargaEmasKadar extends Model
                 'tipe' => 'editing',
                 'database' => 'harga_emas_kadars',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' mengedit kadar ' . $model->name,
             ]);
         });
@@ -85,6 +87,7 @@ class HargaEmasKadar extends Model
                 'tipe' => 'deleting',
                 'database' => 'harga_emas_kadars',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' menghapus kadar ' . $model->name,
             ]);
         });

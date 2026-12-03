@@ -59,6 +59,7 @@ class Transaksi extends Model
                     'tipe' => 'creating',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $model->createdBy->name . ' membuat transaksi ' . $model->kode,
                 ]);
             }
@@ -75,6 +76,7 @@ class Transaksi extends Model
                     'tipe' => 'editing',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $model->updatedBy->name . ' mengedit transaksi ' . $model->kode,
                 ]);
             }
@@ -92,6 +94,7 @@ class Transaksi extends Model
                     'tipe' => 'deleting',
                     'database' => 'transaksis',
                     'data_id' => $model->id,
+                    'waktu' => now(),
                     'keterangan' => $model->deletedBy->name . ' menghapus transaksi ' . $model->kode,
                 ]);
             }

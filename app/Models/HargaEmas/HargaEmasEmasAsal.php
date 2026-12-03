@@ -48,6 +48,7 @@ class HargaEmasEmasAsal extends Model
                 'tipe' => 'creating',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $model->createdBy->name . ' membuat emas asal ' . $model->name,
             ]);
         });
@@ -63,6 +64,7 @@ class HargaEmasEmasAsal extends Model
                 'tipe' => 'editing',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' mengedit emas asal ' . $model->name,
             ]);
         });
@@ -86,6 +88,7 @@ class HargaEmasEmasAsal extends Model
                 'tipe' => 'deleting',
                 'database' => 'harga_emas_emas_asal',
                 'data_id' => $model->id,
+                'waktu' => now(),
                 'keterangan' => $user->name . ' menghapus emas asal ' . $model->name,
             ]);
         });
