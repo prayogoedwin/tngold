@@ -93,13 +93,13 @@ class AuthController extends Controller
         //hanya user dengan role admin-toko
         if (! $user->hasRole('admin-toko')) {
             return $this->apiResponseUnauthorized(
-                message: 'You do not have permission to login Pembelian.',
+                message: 'Kamu tidak memiliki izin untuk masuk ke Pembelian.',
                 status: 403
             );
         }
         if (! $user->tokos->isNotEmpty()) {
             return $this->apiResponseUnauthorized(
-                message: 'You do not have a toko associated with your account.',
+                message: 'Kamu tidak memiliki toko yang terkait dengan akunmu.',
                 status: 400
             );
         }
@@ -143,7 +143,7 @@ class AuthController extends Controller
         //login internal hanya user dengan role super-admin atau owner
         if (! $user->hasRole('super-admin') && ! $user->hasRole('owner')) {
             return $this->apiResponseUnauthorized(
-                message: 'You do not have permission to login Aplikasi Internal.',
+                message: 'Kamu tidak memiliki izin untuk masuk ke Aplikasi Internal.',
                 status: 403
             );
         }
