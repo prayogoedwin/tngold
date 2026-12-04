@@ -98,7 +98,8 @@ class AuthController extends Controller
         }
         if (! $user->tokos->isNotEmpty()) {
             return $this->apiResponseUnauthorized(
-                message: 'You do not have a toko associated with your account.'
+                message: 'You do not have a toko associated with your account.',
+                status: 400
             );
         }
 
