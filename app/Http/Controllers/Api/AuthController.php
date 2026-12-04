@@ -96,6 +96,11 @@ class AuthController extends Controller
                 message: 'You do not have permission to login Pembelian.'
             );
         }
+        if (! $user->tokos->isNotEmpty()) {
+            return $this->apiResponseUnauthorized(
+                message: 'You do not have a toko associated with your account.'
+            );
+        }
 
         $token = $user->createToken('api-token')->plainTextToken;
 
