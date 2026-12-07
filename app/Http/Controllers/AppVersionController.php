@@ -40,6 +40,10 @@ class AppVersionController extends Controller
         if (request()->ajax()) {
 
             $objects = AppVersion::query();
+            
+            if ($request->has('tipe') && $request->tipe) {
+                $objects->where('tipe', $request->tipe);
+            }
 
             return DataTables::of($objects)
                 ->addIndexColumn()
