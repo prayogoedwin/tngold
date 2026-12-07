@@ -152,7 +152,12 @@
             $('#dynamic-table').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: "{{ route($table . '.indexTable') }}",
+                ajax: {
+                    url: "{{ route($table . '.indexTable') }}",
+                    data: function (d) {
+                        d.tipe = $('#tipe').val();
+                    }
+                },
                 columns: columns,
                 order: [
                     [0, 'asc']
