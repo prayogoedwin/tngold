@@ -15,7 +15,8 @@ class DashboardController extends Controller
 
 
 
-        $totalRevenue = new Transaksi()->currentSaldoAll();
+        $totalRevenue = new Transaksi()->totalRevenueAll();
+        $totalRevenue = $this->formatRupiah($totalRevenue);
         $totalOrders = Pembelian::where('status', 'completed')->count();
 
         //ambil dari table session

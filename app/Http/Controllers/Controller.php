@@ -28,6 +28,11 @@ abstract class Controller
 {
     //
 
+    protected function formatRupiah(float $amount)
+    {
+        return 'Rp ' . number_format($amount, 0, ',', '.');
+    }
+
 
     //api response helper function
     protected function apiResponseOk($data = null, $message = '', $status = 200)

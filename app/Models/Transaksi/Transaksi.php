@@ -274,6 +274,21 @@ class Transaksi extends Model
         return $this->where('transaksi_tipe_id', 2);
     }
 
+    public function totalRevenue(int $tokoId)
+    {
+        //modal tidak termasuk revenue
+        //yang transaksi kategori = 1 tidak dihitung
+
+        $saldoMasuk = $this->transaksiMasuk()->where('toko_id', $tokoId)->where('transaksi_kategori_id', '!=', 1)->sum('nominal');
+        return $saldoMasuk;
+    }
+
+    public function totalRevenueAll()
+    {
+        $saldoMasuk = $this->transaksiMasuk()->where('transaksi_kategori_id', '!=', 1)->sum('nominal');
+        return $saldoMasuk;
+    }
+
     public function currentSaldo(int $tokoId)
     {
         $saldoMasuk = $this->transaksiMasuk()->where('toko_id', $tokoId)->sum('nominal');
