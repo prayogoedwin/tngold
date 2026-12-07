@@ -70,8 +70,8 @@ class AppVersionController extends Controller
 
                     return $actions;
                 })
-                ->editColumn('created_at', function ($row) {
-                    return $row->created_at ? $row->created_at->format('Y-m-d H:i:s') : '';
+                ->editColumn('release_at', function ($row) {
+                    return $row->release_at ? $row->release_at->format('Y-m-d') : '';
                 })
                 ->rawColumns(['actions', 'url_apk_file'])
                 ->make(true);
