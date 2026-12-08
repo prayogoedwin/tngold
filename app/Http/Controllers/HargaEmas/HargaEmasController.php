@@ -59,7 +59,11 @@ class HargaEmasController extends Controller
                 ->editColumn('tanggal', function ($hargaEmas) {
                     return $hargaEmas->tanggal ? $hargaEmas->tanggal->format('Y-m-d H:i:s') : '';
                 })
-                ->rawColumns(['actions',])
+                ->editColumn('harga_beli', function ($hargaEmas) {
+                    //rata kanan
+                    return '<div class="text-right">' . $this->formatRupiah($hargaEmas->harga_beli) . '</div>';
+                })
+                ->rawColumns(['actions','harga_beli'])
                 ->make(true);
         }
     }
@@ -107,9 +111,9 @@ class HargaEmasController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
-                ->editColumn('harga_beli', function ($history) {
+                ->editColumn('harga_beli', function ($row) {
                     //rata kanan
-                    return '<div class="text-right">' . number_format($history->harga_beli, 0, '.', ',') . '</div>';
+                    return '<div class="text-right">' . $this->formatRupiah($row->harga_beli) . '</div>';
                 })
 
                 ->addColumn('diffBefore', function ($history) use ($diffs) {
@@ -172,7 +176,7 @@ class HargaEmasController extends Controller
     public function show(HargaEmas $hargaEmas)
     {
         $structure = $hargaEmas->structure();
-        $data = $hargaEmas;
+        $data = $hargaEmas->load('emasAsal', 'kadar');
 
         $hargaHistoryData = $data->hargaEmasHistories()->limit(20)->get();
 

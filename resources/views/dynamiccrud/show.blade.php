@@ -55,17 +55,18 @@
             $label = __($column['label'] ?? ucfirst(str_replace('_', ' ', $name)));
             $type = $column['type'] ?? 'string';
             $value = $data->{$name} ?? null;
+
+            $displayValue = $column['display_value'] ?? null;
+            $relationValue = $displayValue ? data_get($data, $displayValue) : null;
             @endphp
 
             <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $label }}</dt>
                 <dd class="text-sm text-gray-900 dark:text-gray-100 sm:col-span-2">
                     @switch($type)
+
                     @case('select')
-                    @php
-                    $option = collect($column['options'] ?? [])->firstWhere('value', $value);
-                    @endphp
-                    {{ $option['label'] ?? ($value ?? '-') }}
+                    {{ $relationValue ?? '-' }}
                     @break
 
                     @case('checkbox')
@@ -103,6 +104,10 @@
                     @case('integer')
                     @case('decimal')
                     {{ $value !== null ? $value : '-' }}
+                    @break
+
+                    @case('money')
+                    {{ $value !== null ? 'Rp ' . number_format($value, 0, '.', ',') : '-' }}
                     @break
 
                     @case('textarea')

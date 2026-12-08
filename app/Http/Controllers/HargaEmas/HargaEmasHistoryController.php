@@ -60,7 +60,11 @@ class HargaEmasHistoryController extends Controller
                 ->editColumn('created_at', function ($hargaEmasHistory) {
                     return $hargaEmasHistory->created_at ? $hargaEmasHistory->created_at->format('Y-m-d H:i:s') : '';
                 })
-                ->rawColumns(['actions',])
+                ->editColumn('harga_beli', function ($hargaEmas) {
+                    //rata kanan
+                    return '<div class="text-right">' . $this->formatRupiah($hargaEmas->harga_beli) . '</div>';
+                })
+                ->rawColumns(['actions','harga_beli'])
                 ->make(true);
         }
     }

@@ -86,6 +86,13 @@
                 </div>
                 @break
 
+                @case('money')
+                <div class="mb-4">
+                    <x-forms.input :label="$label" :name="$name" type="number"
+                        :value="old($name)" :required="$required" />
+                </div>
+                @break
+
                 @case('date')
                 <div class="mb-4">
                     <x-forms.input :label="$label" :name="$name" type="date"

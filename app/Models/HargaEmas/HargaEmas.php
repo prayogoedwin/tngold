@@ -201,7 +201,7 @@ class HargaEmas extends Model
                     'name' => 'harga_beli',
                     'data' => 'harga_beli',
                     'display_value' => 'harga_beli',
-                    'type' => 'integer',
+                    'type' => 'money',
                     'validation' => 'required|integer|min:0',
                     'label' => 'Harga Beli',
                     'required' => true,
