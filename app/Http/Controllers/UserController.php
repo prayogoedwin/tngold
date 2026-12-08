@@ -84,7 +84,8 @@ class UserController extends Controller
 
     public function create(): View
     {
-        $roles = Role::orderBy('name')->get();
+        // semua roles kecuali super-admin id 1
+        $roles = Role::where('id', '!=', 1)->pluck('name', 'id');
 
         return view('users.create', compact('roles'));
     }
@@ -95,8 +96,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'roles' => ['nullable', 'array'],
-            'roles.*' => ['exists:roles,id'],
+            'role' => ['required', 'exists:roles,id'],
         ]);
 
         $user = User::create([
@@ -105,8 +105,8 @@ class UserController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        if (! empty($validated['roles'])) {
-            $user->roles()->sync($validated['roles']);
+        if (! empty($validated['role'])) {
+            $user->roles()->sync([$validated['role']]);
         }
 
         return to_route('users.index')->with('status', 'User created successfully.');
@@ -121,8 +121,11 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        $roles = Role::orderBy('name')->get();
+        //semua roles kecuali super-admin id 1
+        $roles = Role::where('id', '!=', 1)->pluck('name', 'id');
         $user->load('roles');
+
+        // dd($user);
 
         return view('users.edit', compact('user', 'roles'));
     }
@@ -133,8 +136,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'password' => ['nullable', 'confirmed', Password::defaults()],
-            'roles' => ['nullable', 'array'],
-            'roles.*' => ['exists:roles,id'],
+            'role' => ['required', 'exists:roles,id'],
         ]);
 
         $user->update([
@@ -148,7 +150,7 @@ class UserController extends Controller
             ]);
         }
 
-        $user->roles()->sync($validated['roles'] ?? []);
+        $user->roles()->sync([$validated['role']]);
 
         return to_route('users.index')->with('status', 'User updated successfully.');
     }

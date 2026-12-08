@@ -43,32 +43,15 @@
                     <x-forms.input label="Confirm Password" name="password_confirmation" type="password" />
                 </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {{ __('Roles') }}
-                    </label>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-gray-50 dark:bg-gray-900 p-4 rounded-md">
-                        @forelse($roles as $role)
-                            <div>
-                                <x-forms.checkbox 
-                                    name="roles[]" 
-                                    value="{{ $role->id }}" 
-                                    label="{{ $role->name }}"
-                                    :checked="in_array($role->id, old('roles', $user->roles->pluck('id')->toArray()))" />
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('No roles available.') }}</p>
-                        @endforelse
-                    </div>
-                    @error('roles')
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                    @enderror
+                <div class="mb-4">
+                    <x-forms.select label="Roles" name="role" :options="$roles" :currentvalue="$user->roles->first()->id ?? null" :required="true"  />
                 </div>
 
                 <div class="flex gap-3">
                     <x-button type="primary">{{ __('Update') }}</x-button>
-                    <a href="{{ route('users.index') }}">
-                        <x-button type="secondary">{{ __('Cancel') }}</x-button>
+                    <a href="{{ route('users.index') }}"
+                        class="text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors flex items-center justify-center cursor-pointer bg-gray-600 hover:bg-gray-700 focus:ring-gray-500 dark:bg-gray-500 dark:hover:bg-gray-600">
+                        {{ __('Batal') }}
                     </a>
                 </div>
             </form>
