@@ -28,6 +28,12 @@ abstract class Controller
 {
     //
 
+    //dumb and die but in json
+    protected function ddjson($data)
+    {
+        return response()->json($data, 200, [], JSON_PRETTY_PRINT);
+    }
+
     protected function formatRupiah(float $amount)
     {
         return 'Rp ' . number_format($amount, 0, ',', '.');

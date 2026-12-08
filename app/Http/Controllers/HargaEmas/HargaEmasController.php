@@ -31,8 +31,12 @@ class HargaEmasController extends Controller
         if (request()->ajax()) {
 
             $hargaEmas = HargaEmas::query()
-            ->with('emasAsal')
+            ->with('emasAsal', 'kadar')
             ;
+
+            if($request->filled('emas_asal_id')) {
+                $hargaEmas->where('emas_asal_id', $request->emas_asal_id);
+            }
 
             return DataTables::of($hargaEmas)
                 ->addIndexColumn()

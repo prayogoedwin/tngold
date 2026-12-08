@@ -114,6 +114,7 @@ class HargaEmas extends Model
             'table_has_actions' => true,
             'table_has_timestamps' => true,
             'index_has_download' => false,
+            'index_has_filter' => true,
 
             'columns' => [
                 [
@@ -134,6 +135,7 @@ class HargaEmas extends Model
                     'data' => 'emas_asal.name',
                     'display_value' => 'emasAsal.name',
                     'type' => 'select',
+                    'has_filter' => true,
                     'validation' => 'required|exists:harga_emas_emas_asal,id',
                     'label' => 'Emas Asal',
                     'options' => \App\Models\HargaEmas\HargaEmasEmasAsal::all()->pluck('name', 'id')->toArray(),

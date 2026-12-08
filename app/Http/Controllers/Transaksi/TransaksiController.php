@@ -43,7 +43,7 @@ class TransaksiController extends Controller
             }
             
             if($request->filled('type')) {
-                $transaksis->where('type', $request->type);
+                $transaksis->where('transaksi_kategori_id', $request->type);
             }
             
             return DataTables::of($transaksis)
