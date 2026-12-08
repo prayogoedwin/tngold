@@ -136,14 +136,16 @@ class PembelianController extends Controller
         $hargaEmass = HargaEmas::with(['emasAsal'])->get();
         $asal_emas_options = [];
         foreach ($hargaEmass as $hargaEmas) {
-            $asal_emas_options[$hargaEmas->id] = $hargaEmas->emasAsal->name . ' - ' . $hargaEmas->kadar;
+            $asal_emas_options[$hargaEmas->id] = $hargaEmas->emasAsal->name . ' - ' . $hargaEmas->kadar->name;
         }
         $asal_emas_data = [];
 
         foreach ($hargaEmass as $hargaEmas) {
             $asal_emas_data[$hargaEmas->id] = [
                 'emas_asal' => $hargaEmas->emasAsal->name,
-                'kadar' => $hargaEmas->kadar,
+                'emas_asal_id' => $hargaEmas->emas_asal_id,
+                'kadar' => $hargaEmas->kadar->name,
+                'kadar_id' => $hargaEmas->kadar_id,
                 'satuan' => $hargaEmas->satuan,
                 'jumlah' => $hargaEmas->jumlah,
                 'harga_per_satuan' => $hargaEmas->harga_beli,
@@ -162,8 +164,8 @@ class PembelianController extends Controller
             ...$this->model->getValidationRules(),
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal' => ['required', 'string'],
-            'details.*.kadar' => ['required'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
+            'details.*.kadar_id' => ['required', 'integer'],
             'details.*.satuan' => ['required', 'string'],
             'details.*.jumlah' => ['required', 'numeric'],
             'details.*.berat' => ['required', 'numeric'],
@@ -171,6 +173,8 @@ class PembelianController extends Controller
             'details.*.harga_per_satuan' => ['required', 'numeric'],
             'details.*.total_harga' => ['required', 'numeric'],
         ]);
+
+        // dd($validatedData);
 
         //validasi dulu, barang yang dibeli tidak boleh melebihi saldo yang tersedia
         if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
@@ -199,7 +203,7 @@ class PembelianController extends Controller
             if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
-                    'type' => 'OUT',
+                    'transaksi_tipe_id' => 2, // OUT
                     'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,
@@ -221,14 +225,16 @@ class PembelianController extends Controller
         $hargaEmass = HargaEmas::get();
         $asal_emas_options = [];
         foreach ($hargaEmass as $hargaEmas) {
-            $asal_emas_options[$hargaEmas->id] = $hargaEmas->emas_asal . ' - ' . $hargaEmas->kadar;
+            $asal_emas_options[$hargaEmas->id] = $hargaEmas->emasAsal->name . ' - ' . $hargaEmas->kadar->name;
         }
         $asal_emas_data = [];
 
         foreach ($hargaEmass as $hargaEmas) {
             $asal_emas_data[$hargaEmas->id] = [
-                'emas_asal' => $hargaEmas->emas_asal,
-                'kadar' => $hargaEmas->kadar,
+                'emas_asal' => $hargaEmas->emasAsal->name,
+                'emas_asal_id' => $hargaEmas->emas_asal_id,
+                'kadar' => $hargaEmas->kadar->name,
+                'kadar_id' => $hargaEmas->kadar_id,
                 'satuan' => $hargaEmas->satuan,
                 'jumlah' => $hargaEmas->jumlah,
                 'harga_per_satuan' => $hargaEmas->harga_beli,
@@ -246,10 +252,11 @@ class PembelianController extends Controller
             ...$this->model->getValidationRules(),
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal' => ['required', 'string'],
-            'details.*.kadar' => ['required'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
+            'details.*.kadar_id' => ['required', 'integer'],
             'details.*.satuan' => ['required', 'string'],
             'details.*.jumlah' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric'],
             'details.*.harga_per_satuan' => ['required', 'numeric'],
             'details.*.total_harga' => ['required', 'numeric'],
         ]);
@@ -288,7 +295,7 @@ class PembelianController extends Controller
             if ($perlu_buat_transaksi) {
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
-                    'type' => 'OUT',
+                    'transaksi_tipe_id' => 2, // OUT
                     'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,

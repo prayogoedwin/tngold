@@ -71,7 +71,7 @@ class TransaksiController extends Controller
                 })
                 ->editColumn('nominal', function ($row) {
                     //rata kanan
-                    return  '<div style="text-align: right;">' . number_format($row->nominal, 0, ',', '.') . '</div>';
+                    return  '<div style="text-align: right;">' . $this->formatRupiah($row->nominal) . '</div>';
                 })
                 ->editColumn('tanggal', function ($row) {
                     return $row->tanggal ? $row->tanggal->format('Y-m-d') : '';

@@ -169,7 +169,9 @@
             this.form = {
                 pilih_emas: '',
                 emas_asal: '',
+                emas_asal_id: '',
                 kadar: '',
+                kadar_id: '',
                 satuan: '',
                 jumlah: '',
                 harga_per_satuan: '',
@@ -196,7 +198,9 @@
 
             if (!data) {
                 this.form.emas_asal = '';
-                this.form.kadar = 0;
+                this.form.emas_asal_id = '';
+                this.form.kadar = '';
+                this.form.kadar_id = '';
                 this.form.satuan = '';
                 this.form.jumlah = 0;
                 this.form.harga_per_satuan = 0;
@@ -205,7 +209,9 @@
             }
 
             this.form.emas_asal = data.emas_asal;
+            this.form.emas_asal_id = data.emas_asal_id;
             this.form.kadar = data.kadar;
+            this.form.kadar_id = data.kadar_id;
             this.form.jumlah = data.jumlah;
             this.form.satuan = data.satuan;
             this.form.harga_per_satuan = data.harga_per_satuan;
@@ -293,15 +299,15 @@
                                         <td class="p-3">
                                             <span x-text="item.emas_asal"></span>
                                             <input type="hidden"
-                                                :name="`details[${index}][emas_asal]`"
-                                                :value="item.emas_asal">
+                                                :name="`details[${index}][emas_asal_id]`"
+                                                :value="item.emas_asal_id">
                                         </td>
 
                                         <td class="p-3">
                                             <span x-text="item.kadar"></span>
                                             <input type="hidden"
-                                                :name="`details[${index}][kadar]`"
-                                                :value="item.kadar">
+                                                :name="`details[${index}][kadar_id]`"
+                                                :value="item.kadar_id">
                                         </td>
 
                                         <td class="p-3">
@@ -420,7 +426,7 @@
                                 </select>
                             </div>
 
-                            {{-- Kadar --}}
+                            {{-- Asal Emas --}}
                             <div class="mb-4">
                                 <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
                                     Asal Emas

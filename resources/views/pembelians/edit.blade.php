@@ -108,7 +108,7 @@
                 <div class="mb-4">
                     <x-forms.select :label="$label" :name="$name"
                         :options="$column['options'] ?? []"
-                        :value="$current" :required="$required" />
+                        :currentvalue="$current" :required="$required" />
                 </div>
                 @break
 
@@ -116,7 +116,7 @@
                 <div class="mb-4">
                     <x-forms.enum :label="$label" :name="$name"
                         :options="$column['options'] ?? []"
-                        :value="$current" :required="$required" />
+                        :currentvalue="$current" :required="$required" />
                 </div>
                 @break
 
@@ -159,8 +159,10 @@
         items: @js(
             $data->details->map(fn ($detail) => [
                 'id' => $detail->id,
-                'emas_asal' => (string) $detail->emas_asal,
-                'kadar' => $detail->kadar,
+                'emas_asal' => $detail->emas_asal->name,
+                'emas_asal_id' => (string) $detail->emas_asal->id,
+                'kadar' => $detail->kadar->name,
+                'kadar_id' => $detail->kadar_id,
                 'satuan' => $detail->satuan,
                 'jumlah' => $detail->jumlah,
                 'harga_per_satuan' => $detail->harga_per_satuan,
@@ -177,7 +179,9 @@
         form: {
             pilih_emas: '',
             emas_asal: '',
+            emas_asal_id: '',
             kadar: '',
+            kadar_id: '',
             satuan: '',
             jumlah: '',
             harga_per_satuan: '',
@@ -190,7 +194,9 @@
             this.form = {
                 pilih_emas: '',
                 emas_asal: '',
+                emas_asal_id: '',
                 kadar: '',
+                kadar_id: '',
                 satuan: '',
                 jumlah: '',
                 harga_per_satuan: '',
@@ -217,7 +223,9 @@
 
             if (!data) {
                 this.form.emas_asal = '';
-                this.form.kadar = 0;
+                this.form.emas_asal_id = '';
+                this.form.kadar = '';
+                this.form.kadar_id = '';
                 this.form.satuan = '';
                 this.form.jumlah = 0;
                 this.form.harga_per_satuan = 0;
@@ -228,7 +236,9 @@
             }
 
             this.form.emas_asal = data.emas_asal;
+            this.form.emas_asal_id = data.emas_asal_id;
             this.form.kadar = data.kadar;
+            this.form.kadar_id = data.kadar_id;
             this.form.jumlah = data.jumlah;
             this.form.satuan = data.satuan;
             this.form.harga_per_satuan = data.harga_per_satuan;
@@ -304,8 +314,8 @@
                                     <th class="p-3 text-left">Harga per Satuan</th>
                                     <th class="p-3 text-left">Berat</th>
                                     <th class="p-3 text-left">Total Harga</th>
-                                    <th class="p-3 text-center">Aksi</th>
                                     <th class="p-3 text-left">Keterangan</th>
+                                    <th class="p-3 text-center">Aksi</th>
                                 </tr>
                             </thead>
 
@@ -316,15 +326,15 @@
                                         <td class="p-3">
                                             <span x-text="item.emas_asal"></span>
                                             <input type="hidden"
-                                                :name="`details[${index}][emas_asal]`"
-                                                :value="item.emas_asal">
+                                                :name="`details[${index}][emas_asal_id]`"
+                                                :value="item.emas_asal_id">
                                         </td>
 
                                         <td class="p-3">
                                             <span x-text="item.kadar"></span>
                                             <input type="hidden"
-                                                :name="`details[${index}][kadar]`"
-                                                :value="item.kadar">
+                                                :name="`details[${index}][kadar_id]`"
+                                                :value="item.kadar_id">
                                         </td>
 
                                         <td class="p-3">
@@ -342,10 +352,24 @@
                                         </td>
 
                                         <td class="p-3">
+                                            <span x-text="formatNumber(item.harga_per_satuan)"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][harga_per_satuan]`"
+                                                :value="item.harga_per_satuan">
+                                        </td>
+
+                                        <td class="p-3">
                                             <span x-text="item.berat"></span>
                                             <input type="hidden"
                                                 :name="`details[${index}][berat]`"
                                                 :value="item.berat">
+                                        </td>
+
+                                        <td class="p-3">
+                                            <span x-text="formatNumber(item.total_harga)"></span>
+                                            <input type="hidden"
+                                                :name="`details[${index}][total_harga]`"
+                                                :value="item.total_harga">
                                         </td>
 
                                         <td class="p-3">
@@ -355,19 +379,9 @@
                                                 :value="item.keterangan">
                                         </td>
 
-                                        <td class="p-3">
-                                            <span x-text="formatNumber(item.harga_per_satuan)"></span>
-                                            <input type="hidden"
-                                                :name="`details[${index}][harga_per_satuan]`"
-                                                :value="item.harga_per_satuan">
-                                        </td>
+                                        
 
-                                        <td class="p-3">
-                                            <span x-text="formatNumber(item.total_harga)"></span>
-                                            <input type="hidden"
-                                                :name="`details[${index}][total_harga]`"
-                                                :value="item.total_harga">
-                                        </td>
+                                        
 
                                         <td class="p-3 text-center whitespace-nowrap">
                                             <button

@@ -7,6 +7,7 @@
     'class' => '',
     'labelClass' => '',
     'options' => [],
+    'currentvalue' => '',
 ])
 
 @if ($label)
@@ -19,7 +20,7 @@
 <select id="{{ $name }}" name="{{ $name }}"
     {{ $attributes->merge(['class' => 'w-full px-4 py-1.5 rounded-lg text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ' . $class]) }}>
     @foreach ($options as $option)
-        <option value="{{ $option }}" {{ old($name) == $option ? 'selected' : '' }}>{{ $option }}</option>
+        <option value="{{ $option }}" {{ old($name, $currentvalue) == $option ? 'selected' : '' }}>{{ $option }}</option>
     @endforeach
 </select>
 

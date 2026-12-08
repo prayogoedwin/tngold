@@ -126,10 +126,10 @@
                             @foreach($pembelian->details as $detail)
                             <tr class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900/50">
                                 <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                                    {{ $detail->emas_asal }}
+                                    {{ $detail->emas_asal->name }}
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    {{ $detail->kadar }}
+                                    {{ $detail->kadar->name }}
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     {{ $detail->satuan }}
