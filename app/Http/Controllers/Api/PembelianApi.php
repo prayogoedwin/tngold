@@ -184,7 +184,16 @@ class PembelianApi extends Controller
         description: 'Retrieves the total nominal of pembelian for a specific store. Requires the view-transaksis permission.',
         tags: ['Pembelian'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
+            ),
 
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -266,21 +275,74 @@ class PembelianApi extends Controller
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
+
     public function getNominalTotalPembelianInternal(Request $request)
     {
+        $validated = $request->validate([
+            'toko_id' => ['nullable', 'integer', 'exists:tokos,id'],
+        ]);
 
-        $totalNominal = Pembelian::get()
-            ->sum(fn(Pembelian $pembelian) => $pembelian->totalHarga());
+        $toko_id = $validated['toko_id'] ?? null;
 
-        $totalCount = Pembelian::count();
+        // Query dasar dengan optional filter toko_id
+        $query = Pembelian::query()
+            ->when($toko_id, function ($query) use ($toko_id) {
+                $query->whereHas('toko', fn($q) => $q->where('id', $toko_id));
+            });
 
-        $totalBerat = 0;
-        foreach (Pembelian::get() as $pembelian) {
-            $totalBerat += $pembelian->totalBerat();
+        $pembelians = (clone $query)->get();
+
+        $totalNominal = $pembelians->sum(
+            fn(Pembelian $pembelian) => $pembelian->totalHarga()
+        );
+
+        $totalCount = $pembelians->count();
+
+        $totalBerat = $pembelians->sum(
+            fn(Pembelian $pembelian) => $pembelian->totalBerat()
+        );
+
+        // Pembelian hari ini
+        $pembelianHariIni = (clone $query)
+            ->whereDate('created_at', now()->toDateString())
+            ->get();
+
+        $pembelian_hari_ini = [
+            'total_count' => $pembelianHariIni->count(),
+            'total_nominal' => $pembelianHariIni->sum(
+                fn(Pembelian $pembelian) => $pembelian->totalHarga()
+            ),
+            'total_berat' => $pembelianHariIni->sum(
+                fn(Pembelian $pembelian) => $pembelian->totalBerat()
+            ),
+        ];
+
+        // Pembelian 7 hari terakhir
+        $pembelian7HariTerakhir = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+
+            $pembelianHari = (clone $query)
+                ->whereDate('created_at', $date)
+                ->get();
+
+            $pembelian7HariTerakhir[$date] = [
+                'nama_hari' => now()->subDays($i)->format('l'),
+                'total_nominal' => $pembelianHari->sum(
+                    fn(Pembelian $pembelian) => $pembelian->totalHarga()
+                ),
+            ];
         }
 
         return $this->apiResponseOk(
-            data: ['total_nominal_pembelian' => $totalNominal, 'total_count' => $totalCount, 'total_berat' => $totalBerat],
+            data: [
+                'total_nominal_pembelian' => $totalNominal,
+                'total_count' => $totalCount,
+                'total_berat' => $totalBerat,
+                'pembelian_hari_ini' => $pembelian_hari_ini,
+                'pembelian_7_hari_terakhir' => $pembelian7HariTerakhir,
+            ],
             message: 'Total nominal pembelian retrieved successfully.'
         );
     }
@@ -432,7 +494,7 @@ class PembelianApi extends Controller
                                 new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                                 new OA\Property(property: 'berat', type: 'number', example: 1),
                                 new OA\Property(property: 'keterangan', type: 'string', example: 'Pembelian untuk keperluan toko')
-                                
+
                             ]
                         )
                     )
@@ -541,7 +603,7 @@ class PembelianApi extends Controller
             'details' => ['required', 'array', 'min:1'],
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
-            
+
             'details.*.berat' => ['required', 'numeric'],
             'details.*.keterangan' => ['nullable', 'string']
         ]);
