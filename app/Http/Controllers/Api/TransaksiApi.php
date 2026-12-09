@@ -141,7 +141,7 @@ class TransaksiApi extends Controller
         $transaksis = Transaksi::where('toko_id', $toko_id);
 
         if ($tipe) {
-            
+
             $transaksis->where('transaksi_tipe_id', $tipe);
         }
 
@@ -226,7 +226,16 @@ class TransaksiApi extends Controller
         description: 'Retrieves the current balance (saldo) of a specific store. Requires the view-transaksis permission.',
         tags: ['Transaksi'],
         security: [['bearerAuth' => []]],
-        parameters: [],
+        parameters: [
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
+            ),
+
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -281,7 +290,7 @@ class TransaksiApi extends Controller
             )
         ]
     )]
-    public function getCurrentSaldo(Request $request)
+    public function getCurrentSaldoPembelian(Request $request)
     {
         $user = $request->user();
         $toko_id = $user->tokos->first()->id;
@@ -290,6 +299,35 @@ class TransaksiApi extends Controller
         $saldo = $this->model->currentSaldo($toko_id);
         $total_nominal_transaksi_masuk = $this->model->transaksiMasuk()->where('toko_id', $toko_id)->sum('nominal');
         $total_nominal_transaksi_keluar = $this->model->transaksiKeluar()->where('toko_id', $toko_id)->sum('nominal');
+
+
+        return $this->apiResponseOk(
+            data: [
+                'current_saldo' => $saldo,
+                'total_nominal_transaksi_masuk' => $total_nominal_transaksi_masuk,
+                'total_nominal_transaksi_keluar' => $total_nominal_transaksi_keluar
+            ],
+            message: 'Current saldo retrieved successfully.'
+        );
+    }
+
+    public function getCurrentSaldoInternal(Request $request)
+    {
+        $validated = $request->validate([
+            'toko_id' => ['nullable', 'integer', 'exists:tokos,id'],
+        ]);
+        $toko_id = $validated['toko_id'];
+
+        if ($toko_id) {
+
+            $saldo = $this->model->currentSaldo($toko_id);
+            $total_nominal_transaksi_masuk = $this->model->transaksiMasuk()->where('toko_id', $toko_id)->sum('nominal');
+            $total_nominal_transaksi_keluar = $this->model->transaksiKeluar()->where('toko_id', $toko_id)->sum('nominal');
+        } else {
+            $saldo = $this->model->currentSaldoAll();
+            $total_nominal_transaksi_masuk = $this->model->transaksiMasuk()->sum('nominal');
+            $total_nominal_transaksi_keluar = $this->model->transaksiKeluar()->sum('nominal');
+        }
 
 
         return $this->apiResponseOk(
@@ -482,7 +520,7 @@ class TransaksiApi extends Controller
         $tanggal = now();
         $request->merge(['tanggal' => $tanggal]);
 
-        
+
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
@@ -518,7 +556,7 @@ class TransaksiApi extends Controller
     }
     public function storeInternal(Request $request)
     {
-        
+
 
         $tanggal = now();
         $request->merge(['tanggal' => $tanggal]);

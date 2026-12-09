@@ -65,6 +65,18 @@ class User extends Authenticatable
         ];
     }
 
+    public function transformedTanpaRoles(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'initials' => $this->initials(),
+            'email' => $this->email,
+            'email_verified_at' => $this->email_verified_at,
+            'theme_preference' => $this->theme_preference,
+        ];
+    }
+
     /**
      * Get the user's initials
      */
