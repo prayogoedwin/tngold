@@ -316,7 +316,7 @@ class TransaksiApi extends Controller
         $validated = $request->validate([
             'toko_id' => ['nullable', 'integer', 'exists:tokos,id'],
         ]);
-        $toko_id = $validated['toko_id'];
+        $toko_id = $validated['toko_id'] ?? null;
 
         if ($toko_id) {
 
