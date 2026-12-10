@@ -164,7 +164,7 @@ class Transaksi extends Model
                     'data' => 'transaksiTipe.name',
                     'display_value' => 'transaksiTipe.name',
                     'type' => 'select',
-                    'validation' => 'required|exists:transaksi_tipes,id',
+                    'validation' => 'nullable|exists:transaksi_tipes,id',
                     'label' => 'Type',
                     'options' => TransaksiTipe::all()->pluck('name', 'id')->toArray(),
                     'required' => false,
