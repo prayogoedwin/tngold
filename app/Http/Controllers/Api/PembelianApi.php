@@ -348,6 +348,137 @@ class PembelianApi extends Controller
     }
 
     #[OA\Get(
+        path: '/pembelians/statistik-pembelian',
+        operationId: 'getStatistikPembelian',
+        summary: 'Get statistik pembelian',
+        description: 'Retrieves statistik pembelian including total nominal, total count, and total berat for a specific store. Requires the view-transaksis permission.',
+        tags: ['Pembelian'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
+            ),
+
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Total nominal pembelian retrieved successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'total_nominal_pembelian', type: 'number', example: 15000000),
+                        new OA\Property(property: 'total_count', type: 'number', example: 10),
+                        new OA\Property(property: 'total_berat', type: 'number', example: 25)
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission view-transaksis',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation error',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'The selected toko id is invalid.'),
+                        new OA\Property(
+                            property: 'errors',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(
+                                    property: 'toko_id',
+                                    type: 'array',
+                                    items: new OA\Items(type: 'string', example: 'The selected toko id is invalid.')
+                                )
+                            ]
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
+    public function getStatistikPembelian(Request $request)
+    {
+        $validated = $request->validate([
+            'toko_id' => ['nullable', 'integer', 'exists:tokos,id'],
+        ]);
+
+        $toko_id = $validated['toko_id'] ?? null;
+
+        // Query dasar dengan optional filter toko_id
+        $query = Pembelian::query()
+            ->when($toko_id, function ($query) use ($toko_id) {
+                $query->whereHas('toko', fn($q) => $q->where('id', $toko_id));
+            });
+
+        // dd($query->get());
+
+        // Pembelian hari ini
+        $pembelianHariIni = (clone $query)
+            ->whereDate('created_at', now()->toDateString())
+            ->get();
+
+        $pembelian_hari_ini = [
+            'total_count' => $pembelianHariIni->count(),
+            'total_nominal' => $pembelianHariIni->sum(
+                fn(Pembelian $pembelian) => $pembelian->totalHarga()
+            ),
+            'total_berat' => $pembelianHariIni->sum(
+                fn(Pembelian $pembelian) => $pembelian->totalBerat()
+            ),
+        ];
+
+        // Pembelian 7 hari terakhir
+        $pembelian7HariTerakhir = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+
+            $pembelianHari = (clone $query)
+                ->whereDate('created_at', $date)
+                ->get();
+
+            $pembelian7HariTerakhir[$date] = [
+                'nama_hari' => now()->subDays($i)->format('l'),
+                'total_nominal' => $pembelianHari->sum(
+                    fn(Pembelian $pembelian) => $pembelian->totalHarga()
+                ),
+            ];
+        }
+
+        return $this->apiResponseOk(
+            data: [
+                'pembelian_hari_ini' => $pembelian_hari_ini,
+                'pembelian_7_hari_terakhir' => $pembelian7HariTerakhir,
+            ],
+            message: 'Total nominal pembelian retrieved successfully.'
+        );
+    }
+
+    #[OA\Get(
         path: '/pembelians/{pembelian}',
         operationId: 'getPembelianDetail',
         summary: 'Get purchase detail',
