@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Pembelian\Pembelian;
+use App\Models\Transaksi\Transaksi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -92,7 +93,7 @@ class Toko extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
-                
+
             ]
         ];
     }
@@ -117,12 +118,27 @@ class Toko extends Model
 
     public function transaksis()
     {
-        return $this->belongsTo(Transaksi::class, 'toko_id');
+        return $this->hasMany(Transaksi::class, 'toko_id');
+    }
+
+    public function currentSaldo()
+    {
+        $saldoMasuk = $this->transaksis()->where('transaksi_tipe_id', 1)->sum('nominal');
+        $saldoKeluar = $this->transaksis()->where('transaksi_tipe_id', 2)->sum('nominal');
+        return $saldoMasuk - $saldoKeluar;
     }
 
     public function users()
     {
         return $this->belongsToMany(User::class, 'toko_users', 'toko_id', 'user_id');
+    }
+
+    public function getInitialAttribute(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))
+            ->filter()
+            ->map(fn($word) => mb_strtoupper(mb_substr($word, 0, 1)))
+            ->implode('');
     }
 
     public function getValidationRules(): array
@@ -139,6 +155,4 @@ class Toko extends Model
 
         return $rules;
     }
-
-
 }

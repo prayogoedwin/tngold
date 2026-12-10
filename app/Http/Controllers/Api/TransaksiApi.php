@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Transaksi\Transaksi;
 use App\Models\Transaksi\TransaksiKategori;
 use App\Models\Transaksi\TransaksiTipe;
+use App\Models\Toko;
 use OpenApi\Attributes as OA;
 
 class TransaksiApi extends Controller
@@ -329,12 +330,36 @@ class TransaksiApi extends Controller
             $total_nominal_transaksi_keluar = $this->model->transaksiKeluar()->sum('nominal');
         }
 
+        // saldo_per_toko
+        // format = [
+        //     'toko_id' => [
+        //         'current_saldo' => 1000000,
+        //         'initial_toko' => 'A',
+        //         'admin' => Rina,
+        //         'pembelian_hari_ini' => 200000
+        //     ]
+        // ]
+        $saldoPerToko = [];
+        $tokos = Toko::with('users')->get();
+        foreach ($tokos as $toko) {
+            $saldoPerToko[$toko->id] = [
+                'current_saldo' => $toko->currentSaldo(),
+                'initial_toko' => $toko->initial,
+                'admin' => $toko->users->pluck('name')->join(', '),
+                'pembelian_hari_ini' => $toko->pembelians()
+                    ->whereDate('created_at', now())
+                    ->get()
+                    ->sum(fn($pembelian) => $pembelian->totalHarga()),
+            ];
+        }
+
 
         return $this->apiResponseOk(
             data: [
                 'current_saldo' => $saldo,
                 'total_nominal_transaksi_masuk' => $total_nominal_transaksi_masuk,
-                'total_nominal_transaksi_keluar' => $total_nominal_transaksi_keluar
+                'total_nominal_transaksi_keluar' => $total_nominal_transaksi_keluar,
+                'saldo_per_toko' => $saldoPerToko ?? []
             ],
             message: 'Current saldo retrieved successfully.'
         );
