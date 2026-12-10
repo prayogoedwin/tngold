@@ -112,7 +112,7 @@ class TransaksiController extends Controller
 
         $transaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
 
-        $validatedData['type'] = $transaksiKategori->type;
+        $validatedData['transaksi_tipe_id'] = $transaksiKategori->type == 'IN' ? 1 : 2;
 
         $transaksi = Transaksi::create($validatedData);
 
@@ -131,6 +131,10 @@ class TransaksiController extends Controller
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
+
+        $transaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
+        $validatedData['transaksi_tipe_id'] = $transaksiKategori->type == 'IN' ? 1 : 2;
+
 
         $transaksi->update($validatedData);
 
