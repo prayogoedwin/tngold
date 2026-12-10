@@ -330,15 +330,91 @@ class TransaksiApi extends Controller
             $total_nominal_transaksi_keluar = $this->model->transaksiKeluar()->sum('nominal');
         }
 
-        // saldo_per_toko
-        // format = [
-        //     'toko_id' => [
-        //         'current_saldo' => 1000000,
-        //         'initial_toko' => 'A',
-        //         'admin' => Rina,
-        //         'pembelian_hari_ini' => 200000
-        //     ]
-        // ]
+        
+
+        return $this->apiResponseOk(
+            data: [
+                'current_saldo' => $saldo,
+                'total_nominal_transaksi_masuk' => $total_nominal_transaksi_masuk,
+                'total_nominal_transaksi_keluar' => $total_nominal_transaksi_keluar,
+            ],
+            message: 'Current saldo retrieved successfully.'
+        );
+    }
+
+    #[OA\Get(
+        path: '/transaksis/saldo-pertoko',
+        operationId: 'getTransaksiSaldoPerToko',
+        summary: 'Get current balance per store',
+        description: 'Retrieves the current balance (saldo) of a specific store (toko). Requires the view-transaksis permission.',
+        tags: ['Transaksi'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
+            ),
+
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Current saldo retrieved successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'current_saldo', type: 'number', example: 15000000)
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission view-transaksis',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation error',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'The selected toko id is invalid.'),
+                        new OA\Property(
+                            property: 'errors',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(
+                                    property: 'toko_id',
+                                    type: 'array',
+                                    items: new OA\Items(type: 'string', example: 'The selected toko id is invalid.')
+                                )
+                            ]
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
+    public function getSaldoPerToko()
+    {
         $saldoPerToko = [];
         $tokos = Toko::with('users')->get();
         foreach ($tokos as $toko) {
@@ -353,15 +429,10 @@ class TransaksiApi extends Controller
             ];
         }
 
-
         return $this->apiResponseOk(
-            data: [
-                'current_saldo' => $saldo,
-                'total_nominal_transaksi_masuk' => $total_nominal_transaksi_masuk,
-                'total_nominal_transaksi_keluar' => $total_nominal_transaksi_keluar,
-                'saldo_per_toko' => $saldoPerToko ?? []
-            ],
-            message: 'Current saldo retrieved successfully.'
+            data: $saldoPerToko ?? [],
+            
+            message: 'Saldo per toko retrieved successfully.'
         );
     }
 
