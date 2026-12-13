@@ -17,7 +17,8 @@ class RoleController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $roles = Role::select('roles.*');
+            //kecuali super admin
+            $roles = Role::whereNot('id', 1)->select('roles.*');
             
             return DataTables::of($roles)
                 ->addColumn('actions', function ($role) {
@@ -114,13 +115,7 @@ class RoleController extends Controller
         $permissionsToSync = $validated['permissions'] ?? [];
         $role->permissions()->sync($permissionsToSync);
         
-        // Log untuk debugging
-        \Log::info('Role updated', [
-            'role_id' => $role->id,
-            'role_name' => $role->name,
-            'permissions_synced' => $permissionsToSync,
-            'permissions_count' => count($permissionsToSync)
-        ]);
+        
 
         return to_route('roles.index')->with('status', 'Role updated successfully.');
     }
