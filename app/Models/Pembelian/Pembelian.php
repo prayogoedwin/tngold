@@ -132,7 +132,7 @@ class Pembelian extends Model
                     'display_value' => 'tanggal',
                     'type' => 'date',
                     'default' => now(),
-                    'validation' => 'required|date',
+                    'validation' => 'nullable|date',
                     'label' => 'Tanggal',
                     'required' => false,
                     'inTable' => true,
