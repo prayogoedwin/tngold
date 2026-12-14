@@ -159,7 +159,7 @@ class Aktivitas extends Model
             'toko' => $this->toko? $this->toko->transformed() : null,
             'tipe' => $this->tipe,
             'aktivitas_table_id' => $this->aktivitas_table_id,
-            'aktivitas_table' => $this->aktivitasTable? $this->aktivitasTable->transformed() : null,
+            'aktivitas_table' => $this->aktivitasTable? $this->aktivitasTable->name : null,
             'data_id' => $this->data_id,
             'waktu' => $this->waktu,
             'judul' => $this->judul,
