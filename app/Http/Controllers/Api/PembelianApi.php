@@ -896,7 +896,10 @@ class PembelianApi extends Controller
     {
         $tanggal = now();
         $request->merge(['tanggal' => $tanggal]);
-        
+
+        $status = "completed";
+        $request->merge(['status' => $status]);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
