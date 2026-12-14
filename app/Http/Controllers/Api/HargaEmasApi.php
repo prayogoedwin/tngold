@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\HargaEmas\HargaEmas;
+use App\Models\HargaEmas\HargaEmasEmasAsal;
 use App\Models\HargaEmas\HargaEmasKadar;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -396,10 +397,10 @@ class HargaEmasApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['emas_asal_id', 'kadar_id', 'satuan', 'jumlah', 'harga_beli'],
+                required: ['emas_asal', 'kadar_id', 'satuan', 'jumlah', 'harga_beli'],
                 properties: [
-                    new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
-                    new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'emas_asal', type: 'string', example: 'Perhiasan'),
+                    new OA\Property(property: 'kadar', type: 'string', example: '18K'),
                     new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                     new OA\Property(property: 'jumlah', type: 'number', example: 1),
                     new OA\Property(property: 'harga_beli', type: 'number', example: 1250000)
@@ -475,8 +476,34 @@ class HargaEmasApi extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            ...$this->model->getValidationRules()
+            'emas_asal' => 'required|string',
+            'kadar' => 'required|string',
+            'satuan' => 'required|string',
+            'jumlah' => 'required|numeric',
+            'harga_beli' => 'required|numeric'
         ]);
+
+        $emasAsal = HargaEmasEmasAsal::where('name', $validatedData['emas_asal'])->first();
+        //jika belum ada maka buat
+        if (!$emasAsal) {
+            $emasAsal = HargaEmasEmasAsal::create([
+                'name' => $validatedData['emas_asal']
+            ]);
+        }
+
+        $kadar = HargaEmasKadar::where('name', $validatedData['kadar'])->first();
+        //jika belum ada maka buat
+        if (!$kadar) {
+            $kadar = HargaEmasKadar::create([
+                'name' => $validatedData['kadar']
+            ]);
+        }
+
+        $validatedData['emas_asal_id'] = $emasAsal->id;
+        $validatedData['kadar_id'] = $kadar->id;
+        unset($validatedData['emas_asal']);
+        unset($validatedData['kadar']);
+
 
         $hargaEmas = HargaEmas::create($validatedData);
 
@@ -506,10 +533,10 @@ class HargaEmasApi extends Controller
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
-                required: ['emas_asal_id', 'kadar_id', 'satuan', 'jumlah', 'harga_beli'],
+                required: ['emas_asal', 'kadar', 'satuan', 'jumlah', 'harga_beli'],
                 properties: [
-                    new OA\Property(property: 'emas_asal_id', type: 'integer', example: 1),
-                    new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'emas_asal', type: 'string', example: 'Emas Murni'),
+                    new OA\Property(property: 'kadar', type: 'string', example: '24K'),
                     new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                     new OA\Property(property: 'jumlah', type: 'number', example: 1),
                     new OA\Property(property: 'harga_beli', type: 'number', example: 1260000)
@@ -600,8 +627,28 @@ class HargaEmasApi extends Controller
     public function update(Request $request, HargaEmas $hargaEmas)
     {
         $validatedData = $request->validate([
-            ...$this->model->getValidationRules()
+            'emas_asal' => 'required|string',
+            'kadar' => 'required|string',
+            'satuan' => 'required|string',
+            'jumlah' => 'required|numeric',
+            'harga_beli' => 'required|numeric'
         ]);
+
+        $emasAsal = HargaEmasEmasAsal::where('name', $validatedData['emas_asal'])->first();
+        //jika belum ada maka buat
+        if (!$emasAsal) {
+            $emasAsal = HargaEmasEmasAsal::create([
+                'name' => $validatedData['emas_asal']
+            ]);
+        }
+
+        $kadar = HargaEmasKadar::where('name', $validatedData['kadar'])->first();
+        //jika belum ada maka buat
+        if (!$kadar) {
+            $kadar = HargaEmasKadar::create([
+                'name' => $validatedData['kadar']
+            ]);
+        }
 
         $hargaEmas->update($validatedData);
 
