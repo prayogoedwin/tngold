@@ -47,14 +47,21 @@ class TransaksiApi extends Controller
                 description: 'Search query',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'string', example: 'Emas Batangan')
+                schema: new OA\Schema(type: 'string')
             ),
             new OA\Parameter(
                 name: 'tipe',
                 description: 'Filter by transaksi tipe',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'string', example: 'IN')
+                schema: new OA\Schema(type: 'string')
+            ),
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
             ),
         ],
         responses: [
@@ -184,6 +191,12 @@ class TransaksiApi extends Controller
 
         $tipe = $request->integer('tipe');
         $searchQuery = $request->string('search');
+
+        $toko_id = $request->integer('toko_id');
+
+        if ($toko_id) {
+            $transaksis->where('toko_id', $toko_id);
+        }
 
         if ($tipe) {
             $transaksis->where('transaksi_tipe_id', $tipe);
