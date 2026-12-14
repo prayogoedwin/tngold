@@ -151,8 +151,11 @@ class UserController extends Controller
         $data = $users->getCollection()
             ->map(fn(User $a) => $a->transformed());
 
+        $output = $users->toArray();
+        $output['data'] = $data;
+
         return $this->apiResponseOk(
-            data: $data,
+            data: $output,
             message: 'Users retrieved successfully.'
         );
     }
