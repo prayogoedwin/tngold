@@ -199,6 +199,7 @@ class Pembelian extends Model
             'admin_can_edit' => $this->admin_can_edit,
             'total_harga' => $this->totalHarga(),
             'total_berat' => $this->totalBerat(),
+            'toko_id' => $this->tokoOne()->id ?? null,
             'created_at' => $this->created_at,
             'created_by' => $this->createdBy->name ?? null,
             'updated_at' => $this->updated_at,
@@ -249,6 +250,11 @@ class Pembelian extends Model
     public function toko()
     {
         return $this->belongsToMany(Toko::class, 'pembelian_tokos', 'pembelian_id', 'toko_id');
+    }
+
+    public function tokoOne()
+    {
+        return $this->belongsToMany(Toko::class, 'pembelian_tokos', 'pembelian_id', 'toko_id')->first();
     }
 
     public function getValidationRules(): array
