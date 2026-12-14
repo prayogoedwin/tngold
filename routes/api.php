@@ -145,7 +145,7 @@ Route::prefix('internal')->group(function () {
         Route::delete('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'destroy'])->name('transaksi-kategoris.destroy')->middleware('permission:delete-transaksi-kategoris');
 
         // - pembelian
-        Route::get('pembelians', [PembelianApi::class, 'indexPembelian'])->middleware('permission:view-pembelians');
+        Route::get('pembelians', [PembelianApi::class, 'indexInternal'])->middleware('permission:view-pembelians');
         Route::post('pembelians', [PembelianApi::class, 'storeInternal'])->middleware('permission:create-pembelians');
         Route::get('pembelians/total-nominal', [PembelianApi::class, 'getNominalTotalPembelianInternal'])->middleware('permission:view-pembelians');
         Route::get('pembelians/statistik-hari-ini', [PembelianApi::class, 'getStatistikHariIni'])->middleware('permission:view-pembelians');
