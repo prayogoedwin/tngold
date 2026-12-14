@@ -894,6 +894,9 @@ class PembelianApi extends Controller
     }
     public function storeInternal(Request $request)
     {
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+        
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
