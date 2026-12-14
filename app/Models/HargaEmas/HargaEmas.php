@@ -43,8 +43,11 @@ class HargaEmas extends Model
                 $model->updated_by = auth()->id();
             }
             //auto generate name based on emas_asal_id, kadar, and satuan
-            $model->name = \App\Models\HargaEmas\HargaEmasEmasAsal::find($model->emas_asal_id)->name
-                . ' ' . $model->kadar->name;
+            if(!$model->name) {
+                $model->name = \App\Models\HargaEmas\HargaEmasEmasAsal::find($model->emas_asal_id)->name
+                    . ' ' . $model->kadar->name;
+            }
+            
 
             
         });

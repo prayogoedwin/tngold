@@ -476,6 +476,7 @@ class HargaEmasApi extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
+            'name' => 'nullable|string|max:255',
             'emas_asal' => 'required|string',
             'kadar' => 'required|string',
             'satuan' => 'required|string',
@@ -627,6 +628,7 @@ class HargaEmasApi extends Controller
     public function update(Request $request, HargaEmas $hargaEmas)
     {
         $validatedData = $request->validate([
+            'name' => 'nullable|string|max:255',
             'emas_asal' => 'required|string',
             'kadar' => 'required|string',
             'satuan' => 'required|string',
@@ -649,6 +651,11 @@ class HargaEmasApi extends Controller
                 'name' => $validatedData['kadar']
             ]);
         }
+
+        $validatedData['emas_asal_id'] = $emasAsal->id;
+        $validatedData['kadar_id'] = $kadar->id;
+        unset($validatedData['emas_asal']);
+        unset($validatedData['kadar']);
 
         $hargaEmas->update($validatedData);
 
