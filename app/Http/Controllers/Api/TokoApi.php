@@ -109,8 +109,12 @@ class TokoApi extends Controller
                 fn(Toko $a) =>
                 $a->transformed()
             );
+
+        $output = $tokos->toArray();
+        $output['data'] = $data;
+        
         return $this->apiResponseOk(
-            data: $data,
+            data: $output,
             message: 'Tokos retrieved successfully.'
         );
     }
