@@ -122,9 +122,11 @@ class AktivitasApi extends Controller
                 $a->transformed()
             );
 
+        $output = $aktivitas->toArray();
+        $output['data'] = $data;
 
         return $this->apiResponseOk(
-            data: $data,
+            data: $output,
             message: 'Aktivitas retrieved successfully.'
         );
     }
