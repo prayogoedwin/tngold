@@ -54,10 +54,17 @@ class User extends Authenticatable
 
     public function transformed(): array
     {
+        //contoh filter label = Rina · Toko A
+        if ($this->tokos->isNotEmpty()) {
+            $filter_label = $this->name . ' · ' . $this->tokos->pluck('name')->join(' · ');
+        } else {
+            $filter_label = $this->name;
+        }
         return [
             'id' => $this->id,
             'name' => $this->name,
             'initials' => $this->initials(),
+            'filter_label' => $filter_label,
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
@@ -73,13 +80,13 @@ class User extends Authenticatable
         } else {
             $filter_label = $this->name;
         }
-        
+
 
         return [
             'id' => $this->id,
             'name' => $this->name,
             'initials' => $this->initials(),
-            'filter_label' => $filter_label, 
+            'filter_label' => $filter_label,
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
@@ -94,7 +101,7 @@ class User extends Authenticatable
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn (string $name) => Str::of($name)->substr(0, 1))
+            ->map(fn(string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
     }
 
