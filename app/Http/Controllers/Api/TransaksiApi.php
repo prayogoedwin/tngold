@@ -349,16 +349,7 @@ class TransaksiApi extends Controller
         description: 'Retrieves the current balance (saldo) of a specific store (toko). Requires the view-transaksis permission.',
         tags: ['Transaksi'],
         security: [['bearerAuth' => []]],
-        parameters: [
-            new OA\Parameter(
-                name: 'toko_id',
-                in: 'query',
-                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
-                required: false,
-                schema: new OA\Schema(type: 'integer')
-            ),
-
-        ],
+       
         responses: [
             new OA\Response(
                 response: 200,
