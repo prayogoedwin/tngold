@@ -230,6 +230,7 @@ class Transaksi extends Model
             'nominal' => $this->nominal,
             'keterangan' => $this->keterangan,
             'toko_id' => $this->toko_id,
+            'toko' => $this->toko ? $this->toko : null,
             'created_at' => $this->created_at,
             'created_by' => $this->createdBy ? $this->createdBy->name : null,
             'updated_at' => $this->updated_at,
