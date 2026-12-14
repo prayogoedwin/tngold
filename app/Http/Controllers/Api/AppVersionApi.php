@@ -98,16 +98,16 @@ class AppVersionApi extends Controller
         $page = $request->integer('page', 1);
 
 
-        $hargaEmas = AppVersion::paginate($per_page, ['*'], 'page', $page);
+        $query = AppVersion::paginate($per_page, ['*'], 'page', $page);
 
 
-        $data = $hargaEmas->getCollection()
+        $data = $query->getCollection()
                 ->map(
                     fn(AppVersion $h) =>
                     $h->transformed()
                 );
 
-        $output = $hargaEmas->toArray();
+        $output = $query->toArray();
         $output['data'] = $data;
 
         return $this->apiResponseOk(

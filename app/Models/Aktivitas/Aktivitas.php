@@ -156,7 +156,7 @@ class Aktivitas extends Model
             'id' => $this->id,
             'user_id' => $this->user_id,
             'toko_id' => $this->toko_id,
-            'toko' => $this->toko ? $this->toko->name : null,
+            'toko' => $this->toko(),
             'tipe' => $this->tipe,
             'aktivitas_table_id' => $this->aktivitas_table_id,
             'aktivitas_table' => $this->aktivitasTable->name,

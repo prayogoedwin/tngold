@@ -104,7 +104,7 @@ class AktivitasApi extends Controller
         $page = $request->integer('page', 1);
 
 
-        $query = Aktivitas::query();
+        $query = Aktivitas::query()->orderBy('id', 'desc');
 
         if ($request->has('user_id') && $request->integer('user_id')) {
             $query->where('user_id', $request->integer('user_id'));
