@@ -106,11 +106,11 @@ class AktivitasApi extends Controller
 
         $query = Aktivitas::query();
 
-        if ($request->has('user_id')) {
+        if ($request->has('user_id') && $request->integer('user_id')) {
             $query->where('user_id', $request->integer('user_id'));
         }
 
-        if ($request->has('aktivitas_table_id')) {
+        if ($request->has('aktivitas_table_id') && $request->integer('aktivitas_table_id')) {
             $query->where('aktivitas_table_id', $request->integer('aktivitas_table_id'));
         }
 
