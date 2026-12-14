@@ -32,7 +32,7 @@ class TransaksiController extends Controller
     {
         if (request()->ajax()) {
 
-            $transaksis = Transaksi::query()->with('transaksiKategori', 'toko');
+            $transaksis = Transaksi::query()->with('transaksiKategori', 'toko', 'transaksiTipe');
 
             //apply filters based on request parameters
             if($request->filled(['startdate','enddate'])) {

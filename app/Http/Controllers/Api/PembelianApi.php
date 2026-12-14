@@ -48,6 +48,13 @@ class PembelianApi extends Controller
                 required: false,
                 schema: new OA\Schema(type: 'string', example: '')
             ),
+            new OA\Parameter(
+                name: 'toko_id',
+                in: 'query',
+                description: 'ID of the store (toko). kalau dari aplikasi pembelian maka ini akan otomatis diisi dengan toko yang terkait dengan user.',
+                required: false,
+                schema: new OA\Schema(type: 'integer')
+            ),
         ],
         responses: [
             new OA\Response(
@@ -146,6 +153,13 @@ class PembelianApi extends Controller
         $searchQuery = $request->string('search');
 
         $pembelians = Pembelian::query();
+
+        if ($request->filled('toko_id')) {
+            $toko_id = $request->integer('toko_id');
+            $pembelians->whereHas('toko', function ($query) use ($toko_id) {
+                $query->where('id', $toko_id);
+            });
+        }
 
         if ($searchQuery != '') {
             $pembelians->where(function ($query) use ($searchQuery) {
