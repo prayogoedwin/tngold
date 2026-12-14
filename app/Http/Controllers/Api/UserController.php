@@ -142,7 +142,7 @@ class UserController extends Controller
         }
 
         //super admin harus dihiden
-        $query->where('id', '!=', 1); 
+        $query->whereNot('id', 1); 
 
         $users = $query->paginate($per_page, ['*'], 'page', $page);
 
