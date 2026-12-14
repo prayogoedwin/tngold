@@ -41,7 +41,7 @@ class UserController extends Controller
                 required: false,
                 schema: new OA\Schema(type: 'string', example: 'Toko Emas')
             ),
-            
+
         ],
         responses: [
             new OA\Response(
@@ -130,27 +130,26 @@ class UserController extends Controller
     )]
     public function index(Request $request): JsonResponse
     {
+
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
 
         $query = User::query();
 
-        if ($search = $request->string('search')) {
-            $query->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ;
-        }
+        // Super admin harus disembunyikan
+        $query->where('id', '!=', 1);
 
-        //super admin harus dihiden
-        $query->whereNot('id', 1); 
+        if ($search = $request->string('search')->toString()) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
 
         $users = $query->paginate($per_page, ['*'], 'page', $page);
 
         $data = $users->getCollection()
-            ->map(
-                fn(User $a) =>
-                $a->transformed()
-            );
+            ->map(fn(User $a) => $a->transformed());
 
         return $this->apiResponseOk(
             data: $data,
