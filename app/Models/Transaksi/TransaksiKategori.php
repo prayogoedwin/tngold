@@ -148,6 +148,7 @@ class TransaksiKategori extends Model
             'name' => $this->name,
             'type' => $this->type,
             'keterangan' => $this->keterangan,
+            'transaksi_count' => $this->transaksis()->count(),
 
         ];
     }
