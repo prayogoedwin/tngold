@@ -496,7 +496,7 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'password' => 'required|string|min:8',
+            'password' => 'nullable|string|min:8',
             'role_id' => 'required|integer|exists:roles,id',
             'toko_id' => 'nullable|integer|exists:tokos,id'
         ]);
@@ -504,7 +504,7 @@ class UserController extends Controller
         $user->update([
             'name' => $validatedData['name'],
             'email' => $validatedData['email'],
-            'password' => bcrypt($validatedData['password']),
+            'password' => isset($validatedData['password']) ? bcrypt($validatedData['password']) : $user->password,
         ]);
 
         $user->roles()->sync([$validatedData['role_id']]);
