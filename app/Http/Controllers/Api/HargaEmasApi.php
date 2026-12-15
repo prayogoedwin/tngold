@@ -45,14 +45,14 @@ class HargaEmasApi extends Controller
                 description: 'Search query',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'string', example: 'Emas Batangan')
+                schema: new OA\Schema(type: 'string')
             ),
             new OA\Parameter(
                 name: 'kategori',
                 description: 'Filter by kategori',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'integer', example: 1)
+                schema: new OA\Schema(type: 'integer')
             )
         ],
         responses: [

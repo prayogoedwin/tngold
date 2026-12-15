@@ -48,7 +48,7 @@ class TransaksiKategoriApi extends Controller
                 description: 'Filter by search term',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'string', example: 'Toko Emas')
+                schema: new OA\Schema(type: 'string')
             ),
             
         ],

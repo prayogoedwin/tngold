@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('harga_emas_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('harga_emas_id')->constrained('harga_emas')->onDelete('cascade');
-            $table->integer('harga_beli');
+            $table->double('harga_beli');
             $table->timestamp('tanggal')->useCurrent();
             $table->timestamps();
             $table->softDeletes();

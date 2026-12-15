@@ -48,14 +48,14 @@ class AktivitasApi extends Controller
                 description: 'Filter by user_id',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'integer', example: 1)
+                schema: new OA\Schema(type: 'integer')
             ),
             new OA\Parameter(
                 name: 'aktivitas_table_id',
                 description: 'Filter by aktivitas table ID',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'integer', example: 1)
+                schema: new OA\Schema(type: 'integer')
             ),
         ],
         responses: [
