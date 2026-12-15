@@ -312,7 +312,7 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|password',
+            'password' => 'required|string|min:8',
             'role_id' => 'required|integer|exists:roles,id',
             'toko_id' => 'nullable|integer|exists:tokos,id'
         ]);
@@ -405,6 +405,15 @@ class UserController extends Controller
         description: 'Updates an existing user. Requires the edit-users permission.',
         tags: ['User Management'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'user',
+                in: 'path',
+                required: true,
+                description: 'ID of the user to update',
+                schema: new OA\Schema(type: 'integer')
+            )
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -487,7 +496,7 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'password' => 'required|string|min:8|password',
+            'password' => 'required|string|min:8',
             'role_id' => 'required|integer|exists:roles,id',
             'toko_id' => 'nullable|integer|exists:tokos,id'
         ]);
@@ -649,7 +658,7 @@ class UserController extends Controller
         operationId: 'deleteUser',
         summary: 'Delete user',
         description: 'Soft deletes a user (the record is kept with a deleted_at timestamp). Requires the delete-users permission.',
-        tags: ['Users'],
+        tags: ['User Management'],
         security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(

@@ -114,6 +114,7 @@ Route::prefix('internal')->group(function () {
         Route::post('/users', [UserController::class, 'storeUser'])->middleware('permission:create-users');
         Route::get('/users/{user}', [UserController::class, 'showUser'])->middleware('permission:show-users');
         Route::put('/users/{user}', [UserController::class, 'updateUser'])->middleware('permission:edit-users');
+        Route::delete('/users/{user}', [UserController::class, 'destroyUser'])->middleware('permission:delete-users');
         Route::post('/update-password', [UserController::class, 'updatePassword']);
 
         // - cek harga
