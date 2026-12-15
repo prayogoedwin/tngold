@@ -225,7 +225,10 @@ class MasterApi extends Controller
     )]
     public function getAktivitasTables()
     {
-        $aktivitasTables = \App\Models\Aktivitas\AktivitasTable::all();
+        //hanya ambil pembelian dan transaksi
+        $aktivitasTables = \App\Models\Aktivitas\AktivitasTable::where('name', '=', 'Pembelian')
+            ->orWhere('name', '=', 'Transaksi')
+            ->get();
         return $this->apiResponseOk(
             data: $aktivitasTables->map->transformed(),
         );

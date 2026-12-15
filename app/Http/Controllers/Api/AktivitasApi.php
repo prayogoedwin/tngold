@@ -103,8 +103,14 @@ class AktivitasApi extends Controller
         $per_page = $request->integer('per_page', 10);
         $page = $request->integer('page', 1);
 
+        //yang dari api hanya ambil aktivitas yang terkait dengan pembelian dan transaksi
 
-        $query = Aktivitas::query()->orderBy('id', 'desc');
+        $query = Aktivitas::query()
+            ->whereHas('aktivitasTable', function ($q) {
+                $q->where('name', '=', 'Pembelian')
+                    ->orWhere('name', '=', 'Transaksi');
+            })
+            ->orderBy('id', 'desc');
 
         if ($request->has('user_id') && $request->integer('user_id')) {
             $query->where('user_id', $request->integer('user_id'));
