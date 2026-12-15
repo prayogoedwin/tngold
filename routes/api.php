@@ -99,6 +99,7 @@ Route::prefix('pembelian')->group(function () {
         Route::get('kadars', [MasterApi::class, 'getKadar']);
         Route::get('tipetransaksis', [MasterApi::class, 'getTipeTransaksi']);
         Route::get('aktivitas-tables', [MasterApi::class, 'getAktivitasTables']);
+        Route::get('user-roles', [MasterApi::class, 'getUserRoles']);
     });
 });
 
@@ -182,5 +183,6 @@ Route::prefix('internal')->group(function () {
         Route::get('kadars', [MasterApi::class, 'getKadar']);
         Route::get('tipetransaksis', [MasterApi::class, 'getTipeTransaksi']);
         Route::get('aktivitas-tables', [MasterApi::class, 'getAktivitasTables']);
+        Route::get('user-roles', [MasterApi::class, 'getUserRoles']);
     });
 });
