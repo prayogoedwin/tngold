@@ -1,54 +1,83 @@
-
 @props([
-    'name',
-    'label',
-    'fields' => [],
+'label' => '',
+'name' => '',
+'options' => [],
+'currentValue' => [],
+'required' => false,
+'error' => false,
 ])
 
-<div
-    x-data="{
-        items: [],
+@php
+$oldItems = old($name, $currentValue ?? []);
+@endphp
+
+<div x-data="{
+        items: @js($oldItems),
         modal: false,
         editingIndex: null,
-        form: {},
-
+        ObjectData: @js($options ?? []),
+        form: {
+            id: '',
+            name: '',
+        },
+        resetForm() {
+            this.form = {
+                id: '',
+                name: '',
+            };
+        },
         openCreate() {
             this.editingIndex = null;
-            this.form = {};
+            this.resetForm();
             this.modal = true;
         },
-
         openEdit(index) {
             this.editingIndex = index;
             this.form = { ...this.items[index] };
             this.modal = true;
         },
-
-        save() {
-            if (this.editingIndex !== null) {
-                this.items[this.editingIndex] = { ...this.form };
-            } else {
-                this.items.push({ ...this.form });
+        selectRuang() {
+            const data = this.ObjectData[this.form.id];
+            if (!data) {
+                this.form.name = '';
+                return;
             }
-
+            this.form.name = data;
+        },
+        save() {
+            if (!this.form.id) {
+                alert('Silakan pilih {{ $label }}.');
+                return;
+            }
+            const item = { ...this.form };
+            if (this.editingIndex !== null) {
+                this.items.splice(this.editingIndex, 1, item);
+            } else {
+                this.items.push(item);
+            }
             this.modal = false;
         },
-
         remove(index) {
-            this.items.splice(index, 1);
-        }
+            if (confirm('Hapus {{ strtolower($label) }} ini?')) {
+                this.items.splice(index, 1);
+            }
+        },
     }"
-    class="mb-6"
->
+    class="mb-6 {{ $attributes->get('class', '') }}">
+    {{-- Header --}}
     <div class="flex items-center justify-between mb-3">
         <label class="font-medium text-gray-700 dark:text-gray-300">
             {{ $label }}
+            @if ($required)
+            <span class="text-red-500">*</span>
+            @endif
         </label>
 
-        <button type="button"
+        <button
+            type="button"
             @click="openCreate()"
             class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
-            + Tambah Detail
+            + Tambah {{ $label }}
         </button>
     </div>
 
@@ -57,38 +86,26 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                    @foreach ($fields as $field)
-                        <th class="p-3 text-left">
-                            {{ $field['label'] }}
-                        </th>
-                    @endforeach
+                    <th class="p-3 text-left">{{ $label }}</th>
                     <th class="p-3 text-center">Aksi</th>
                 </tr>
             </thead>
-
             <tbody>
                 <template x-for="(item, index) in items" :key="index">
                     <tr class="border-t dark:border-gray-700">
-                        @foreach ($fields as $field)
-                            <td class="p-3">
-                                <span x-text="item['{{ $field['name'] }}']"></span>
+                        <input type="hidden"
+                            :name="`{{ $name }}[${index}][id]`"
+                            :value="item.id">
 
-                                <input type="hidden"
-                                    :name="'{{ $name }}[' + index + '][{{ $field['name'] }}]'"
-                                    :value="item['{{ $field['name'] }}']">
-                            </td>
-                        @endforeach
+                        <td class="p-3">
+                            <span x-text="item.name"></span>
+                        </td>
 
                         <td class="p-3 text-center whitespace-nowrap">
-                            <button type="button"
-                                @click="openEdit(index)"
-                                class="text-blue-600 mr-2">
+                            <button type="button" @click="openEdit(index)" class="text-blue-600 mr-2">
                                 Edit
                             </button>
-
-                            <button type="button"
-                                @click="remove(index)"
-                                class="text-red-600">
+                            <button type="button" @click="remove(index)" class="text-red-600">
                                 Hapus
                             </button>
                         </td>
@@ -96,9 +113,8 @@
                 </template>
 
                 <tr x-show="items.length === 0">
-                    <td colspan="{{ count($fields) + 1 }}"
-                        class="p-5 text-center text-gray-500">
-                        Belum ada detail.
+                    <td colspan="2" class="p-5 text-center text-gray-500">
+                        Belum ada {{ strtolower($label) }}.
                     </td>
                 </tr>
             </tbody>
@@ -106,55 +122,56 @@
     </div>
 
     {{-- Modal --}}
-    <div x-show="modal"
+    <div
+        x-show="modal"
         x-cloak
+        @keydown.escape.window="modal = false"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-
-        <div @click.outside="modal = false"
+        <div
+            @click.outside="modal = false"
             class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg p-6">
+            <h3
+                class="text-lg font-semibold mb-5 text-gray-800 dark:text-gray-100"
+                x-text="editingIndex !== null ? 'Edit {{ $label }}' : 'Tambah {{ $label }}'"></h3>
 
-            <h3 class="text-lg font-semibold mb-5 text-gray-800 dark:text-gray-100"
-                x-text="editingIndex !== null ? 'Edit Detail' : 'Tambah Detail'">
-            </h3>
+            {{-- Pilih Ruang --}}
+            <div class="mb-4">
+                <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
+                    Pilih {{ $label }}
+                </label>
 
-            @foreach ($fields as $field)
-                <div class="mb-4">
-                    <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
-                        {{ $field['label'] }}
-                    </label>
+                <select
+                    x-model="form.id"
+                    @change="selectRuang()"
+                    class="w-full px-4 py-2 rounded-lg border bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                    <option value="">Pilih {{ $label }}</option>
 
-                    @if ($field['type'] === 'select')
-                        <select
-                            x-model="form['{{ $field['name'] }}']"
-                            class="w-full px-4 py-2 rounded-lg border bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            <option value="">Pilih {{ $field['label'] }}</option>
-                            @foreach ($field['options'] as $key => $value)
-                                <option value="{{ $key }}">{{ $value }}</option>
-                            @endforeach
-                        </select>
-                    @else
-                    <input
-                        type="{{ $field['type'] ?? 'text' }}"
-                        x-model="form['{{ $field['name'] }}']"
-                        class="w-full px-4 py-2 rounded-lg border bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    >
-                    @endif
-                </div>
-            @endforeach
+                    @foreach ($options as $key => $val)
+                    <option value="{{ $key }}">{{ $val }}</option>
+                    @endforeach
+                </select>
+            </div>
 
+            {{-- Modal Actions --}}
             <div class="flex justify-end gap-3 mt-6">
-                <button type="button"
+                <button
+                    type="button"
                     @click="modal = false"
                     class="px-4 py-2 bg-gray-200 dark:bg-gray-600 rounded-lg">
                     Batal
                 </button>
 
-                <button type="button"
+                <button
+                    type="button"
                     @click="save()"
-                    class="px-4 py-2 bg-blue-600 text-white rounded-lg">
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
                     Simpan
                 </button>
             </div>
         </div>
     </div>
+
+    @error($name)
+    <span class="text-red-500 text-sm">{{ $message }}</span>
+    @enderror
 </div>

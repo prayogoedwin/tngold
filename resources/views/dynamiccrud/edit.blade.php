@@ -153,6 +153,12 @@
                 </div>
                 @break
 
+                @case('has-many') 
+                <div class="mb-4">
+                    <x-forms.has-many :label="$label" :name="$name" :options="$column['options'] ?? []" :currentValue="$current" />
+                </div>
+                @break
+
                 @default
                 {{-- string / text --}}
                 <div class="mb-4">

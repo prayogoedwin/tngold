@@ -119,6 +119,23 @@ class Toko extends Model
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],
+                [
+                    'name' => 'users',
+                    'data' => 'users',
+                    'display_value' => 'admins',
+                    'type' => 'has-many',
+                    'validation' => 'nullable|array|max:255',
+                    'label' => 'Admins',
+                    //user yang rolenya admin-toko, dan yang belum punya toko
+                    'options' => User::whereHas('roles', function($query) {
+                        $query->where('name', 'admin-toko');
+                    })->whereDoesntHave('tokos')->pluck('name', 'id')->toArray(),
+                    'required' => false,
+                    'inTable' => false,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
+                    'inShowPage' => true,
+                ],
 
             ]
         ];

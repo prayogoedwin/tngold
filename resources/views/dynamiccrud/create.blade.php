@@ -149,7 +149,7 @@
 
                 @case('has-many') 
                 <div class="mb-4">
-                    <x-forms.has-many :label="$label" :name="$name" :fields="$column['fields'] ?? []" />
+                    <x-forms.has-many :label="$label" :name="$name" :options="$column['options'] ?? []" />
                 </div>
                 @break
 

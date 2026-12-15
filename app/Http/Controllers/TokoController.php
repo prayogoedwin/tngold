@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use App\Models\Toko;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
 // this is not real controller, just a template for dynamic CRUD operations
@@ -32,31 +33,31 @@ class TokoController extends Controller
         if (request()->ajax()) {
 
             $tokos = Toko::query();
-            
+
             return DataTables::of($tokos)
                 ->addIndexColumn()
-                
+
                 ->addColumn('actions', function ($toko) {
                     $actions = '';
-                    
+
                     if (auth()->user()->hasPermission('show-tokos')) {
                         $actions .= '<a href="' . route('tokos.show', $toko) . '" class="text-green-600 dark:text-green-400 hover:underline mr-3">View</a>';
                     }
-                    
+
                     if (auth()->user()->hasPermission('edit-tokos')) {
                         $actions .= '<a href="' . route('tokos.edit', $toko) . '" class="text-blue-600 dark:text-blue-400 hover:underline mr-3">Edit</a>';
                     }
-                    
+
                     if (auth()->user()->hasPermission('delete-tokos')) {
                         $actions .= '<form action="' . route('tokos.destroy', $toko) . '" method="POST" class="inline" onsubmit="return confirm(\'Are you sure?\')">
                             ' . csrf_field() . method_field('DELETE') . '
                             <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">Delete</button>
                         </form>';
                     }
-                    
+
                     return $actions;
                 })
-                
+
                 ->rawColumns(['actions'])
                 ->make(true);
         }
@@ -82,7 +83,13 @@ class TokoController extends Controller
             ...$this->model->getValidationRules()
         ]);
 
-        $toko = Toko::create($validatedData);
+        DB::transaction(function () use ($validatedData) {
+            $adminsIds   = collect($validatedData['admins'] ?? [])->pluck('id')->unique()->values();
+
+            $toko = Toko::create($validatedData);
+
+            $toko->users()->sync($adminsIds);
+        });
 
         return redirect()->route('tokos.index')->with('success', 'Toko created successfully.');
     }
@@ -100,7 +107,14 @@ class TokoController extends Controller
             ...$this->model->getValidationRules()
         ]);
 
-        $toko->update($validatedData);
+
+        DB::transaction(function () use ($validatedData, $toko) {
+            $adminsIds   = collect($validatedData['admins'] ?? [])->pluck('id')->unique()->values();
+
+            $toko->update($validatedData);
+
+            $toko->users()->sync($adminsIds);
+        });
 
         return redirect()->route('tokos.index')->with('success', 'Toko updated successfully.');
     }

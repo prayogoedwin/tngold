@@ -58,6 +58,10 @@
 
             $displayValue = $column['display_value'] ?? null;
             $relationValue = $displayValue ? data_get($data, $displayValue) : null;
+
+            if ($type === 'has-many') {
+                $value = $data->{$column['data']}()->pluck('name', 'id')->toArray();
+            }
             @endphp
 
             <div class="px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
@@ -67,6 +71,18 @@
 
                     @case('select')
                     {{ $relationValue ?? '-' }}
+                    @break
+
+                    @case('has-many')
+                    @if (!empty($value) && is_array($value))
+                    <ul>
+                        @foreach ($value as $item)
+                        <li>{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                    @else
+                    -
+                    @endif
                     @break
 
                     @case('checkbox')
@@ -112,6 +128,18 @@
 
                     @case('textarea')
                     {!! $value ? nl2br(e($value)) : '-' !!}
+                    @break
+
+                    @case('has-many')
+                    @if (!empty($value) && is_array($value))
+                    <ul>
+                        @foreach ($value as $item)
+                        <li>{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                    @else
+                    -
+                    @endif
                     @break
 
                     @default
