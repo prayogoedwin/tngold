@@ -316,14 +316,14 @@ class PembelianApi extends Controller
             fn(Pembelian $pembelian) => $pembelian->totalBerat()
         );
 
-        
+
 
         return $this->apiResponseOk(
             data: [
                 'total_nominal_pembelian' => $totalNominal,
                 'total_count' => $totalCount,
                 'total_berat' => $totalBerat,
-                
+
             ],
             message: 'Total nominal pembelian retrieved successfully.'
         );
@@ -906,12 +906,11 @@ class PembelianApi extends Controller
             'toko_id' => ['required', 'exists:tokos,id'],
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal' => ['required', 'string'],
-            'details.*.kadar' => ['required'],
-            'details.*.satuan' => ['required', 'string'],
-            'details.*.jumlah' => ['required', 'numeric'],
-            'details.*.harga_per_satuan' => ['required', 'numeric'],
-            'details.*.total_harga' => ['required', 'numeric'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
+            'details.*.kadar_id' => ['required', 'integer'],
+
+            'details.*.berat' => ['required', 'numeric'],
+            'details.*.keterangan' => ['nullable', 'string']
         ]);
 
         $selectedTokoId = $validatedData['toko_id'];
@@ -927,6 +926,23 @@ class PembelianApi extends Controller
                 );
             }
         }
+
+        //fill jumlah dan satuan ambil dari harga emas
+        for ($i = 0; $i < count($validatedData['details']); $i++) {
+            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
+                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
+                ->first();
+
+            // dd($hargaEmas);
+
+            if ($hargaEmas) {
+                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
+                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
+                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
+                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
+            }
+        }
+        // dd($validatedData);
 
         $pembelian = DB::transaction(function () use ($validatedData, $selectedTokoId) {
 
@@ -946,7 +962,7 @@ class PembelianApi extends Controller
             if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
-                    'type' => 'OUT',
+                    'transaksi_tipe_id' => 2, // OUT
                     'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,
@@ -956,6 +972,7 @@ class PembelianApi extends Controller
 
                 $pembelian->transaksi()->attach($transaksi->id);
             }
+
 
             //buat aktivitas
             \App\Models\Aktivitas\Aktivitas::create([
@@ -968,6 +985,7 @@ class PembelianApi extends Controller
                 'judul' => $pembelian->createdBy->name . ' membuat pembelian ' . $pembelian->no_invoice,
                 'keterangan' => $pembelian->toko->first()->name . ' . Rp' . number_format($pembelian->totalHarga(), 0, ',', '.')
             ]);
+
             return $pembelian;
         });
 
