@@ -176,6 +176,15 @@ class AppVersionController extends Controller
         else {
             //jika tida ada maka tetap generate
             $validatedData['url_apk_file'] = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.apk';
+
+            //edit file name if exists
+            if ($appVersion->url_apk_file) {
+                $oldFilename = $appVersion->url_apk_file;
+                $newFilename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.apk';
+                if ($oldFilename !== $newFilename) {
+                    Storage::disk('public')->move('apk_files/' . $oldFilename, 'apk_files/' . $newFilename);
+                }
+            }
         }
 
         $appVersion->update($validatedData);

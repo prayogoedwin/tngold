@@ -117,7 +117,7 @@
                 <div class="mb-4">
                     <x-forms.select :label="$label" :name="$name"
                         :options="$column['options'] ?? []"
-                        :value="$current" :required="$required" />
+                        :currentValue="$current" :required="$required" />
                 </div>
                 @break
 
@@ -125,7 +125,7 @@
                 <div class="mb-4">
                     <x-forms.enum :label="$label" :name="$name"
                         :options="$column['options'] ?? []"
-                        :value="$current" :required="$required" />
+                        :currentValue="$current" :required="$required" />
                 </div>
                 @break
 
@@ -178,4 +178,9 @@
             </form>
         </div>
     </div>
+
+<script>
+    console.log('Edit page loaded');
+    console.log('Current data:', @json($data));
+</script>
 </x-layouts.app>
