@@ -232,16 +232,16 @@ class MasterApi extends Controller
     }
 
     #[OA\Get(
-        path: '/aktivitas-tables',
-        operationId: 'getAktivitasTablesList',
-        summary: 'Get list of Aktivitas Tables',
-        description: 'Retrieves all Aktivitas Tables. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.',
+        path: '/user-roles',
+        operationId: 'getUserRolesList',
+        summary: 'Get list of User Roles',
+        description: 'Retrieves all User Roles except super-admin. The response is a plain array without a message or data wrapper. Requires the view-emas-asal permission.',
         tags: ['Master'],
         security: [['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Aktivitas Tables retrieved successfully',
+                description: 'User Roles retrieved successfully',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(
