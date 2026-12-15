@@ -537,7 +537,7 @@ class PembelianApi extends Controller
                 ->get();
 
             $pembelian7HariTerakhir[$date] = [
-                'nama_hari' => now()->subDays($i)->format('l'),
+                'nama_hari' => now()->subDays($i)->locale('id')->isoFormat('dddd'),
                 'total_nominal' => $pembelianHari->sum(
                     fn(Pembelian $pembelian) => $pembelian->totalHarga()
                 ),
@@ -861,7 +861,7 @@ class PembelianApi extends Controller
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
                     'transaksi_tipe_id' => 2, // OUT
-                    'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
+                    'transaksi_kategori_id' => 4, // Pembelian
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,
                     'nominal' => $pembelian->totalHarga(),
@@ -963,7 +963,7 @@ class PembelianApi extends Controller
                 // Buat data transaksi terkait pembelian
                 $transaksi = Transaksi::create([
                     'transaksi_tipe_id' => 2, // OUT
-                    'transaksi_kategori_id' => 4, // Ganti dengan ID kategori yang sesuai
+                    'transaksi_kategori_id' => 4, // 4 = Pembelian
                     'tanggal' => now(),
                     'toko_id' => $selectedTokoId,
                     'nominal' => $pembelian->totalHarga(),

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('kadar_id')->constrained('harga_emas_kadars')->onDelete('cascade');
             $table->string('satuan')->default('gram');
             $table->integer('jumlah')->default(1);
-            $table->integer('harga_beli'); //harga beli per jumlah/satuan
+            $table->double('harga_beli'); //harga beli per jumlah/satuan
             $table->string('keterangan')->nullable();
             $table->timestamps();
             $table->softDeletes();
