@@ -334,6 +334,181 @@ class UserController extends Controller
         );
     }
 
+    #[OA\Get(
+        path: '/users/{user}',
+        operationId: 'getUser',
+        summary: 'Get user by ID',
+        description: 'Retrieves the profile of the specified user along with their roles and permissions.',
+        tags: ['User Management'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User profile retrieved successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'id', type: 'integer', example: 1),
+                        new OA\Property(property: 'name', type: 'string', example: 'John Doe'),
+                        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john@example.com'),
+                        new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-07-01T00:00:00.000000Z'),
+                        new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', example: '2026-07-01T00:00:00.000000Z'),
+                        new OA\Property(
+                            property: 'roles',
+                            type: 'array',
+                            items: new OA\Items(
+                                type: 'object',
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer', example: 1),
+                                    new OA\Property(property: 'name', type: 'string', example: 'admin'),
+                                    new OA\Property(
+                                        property: 'permissions',
+                                        type: 'array',
+                                        items: new OA\Items(
+                                            type: 'object',
+                                            properties: [
+                                                new OA\Property(property: 'id', type: 'integer', example: 1),
+                                                new OA\Property(property: 'name', type: 'string', example: 'manage-users')
+                                            ]
+                                        )
+                                    )
+                                ]
+                            )
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            )
+        ]
+    )]
+    public function showUser(Request $request, User $user): JsonResponse
+    {
+        return $this->apiResponseOk(
+            data: $user->transformed(),
+            message: 'User retrieved successfully.'
+        );
+    }
+
+    #[OA\Put(
+        path: '/users/{user}',
+        operationId: 'updateUser',
+        summary: 'Update user',
+        description: 'Updates an existing user. Requires the edit-users permission.',
+        tags: ['User Management'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                type: 'object',
+                required: ['name', 'email'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Toko Emas Sejahtera'),
+                    new OA\Property(property: 'email', type: 'string', maxLength: 255, example: 'user@example.com'),
+                    new OA\Property(property: 'password', type: 'string', maxLength: 255, example: 'password123', nullable: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User updated successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'User updated successfully.'),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 1),
+                                new OA\Property(property: 'name', type: 'string', example: 'Toko Emas Sejahtera'),
+                                new OA\Property(property: 'email', type: 'string', example: 'user@example.com'),
+                                new OA\Property(property: 'type', type: 'string', nullable: true, example: 'IN'),
+                                new OA\Property(property: 'keterangan', type: 'string', nullable: true, example: 'Deskripsi kategori transaksi 1')
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission edit-users',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden - missing permission edit-users')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation error',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'The name field is required.'),
+                        new OA\Property(
+                            property: 'errors',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(
+                                    property: 'name',
+                                    type: 'array',
+                                    items: new OA\Items(type: 'string', example: 'The name field is required.')
+                                )
+                            ]
+                        )
+                    ]
+                )
+            )
+        ]
+    )]
+    public function updateUser(Request $request, User $user)
+    {
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'required|string|min:8|password',
+            'role_id' => 'required|integer|exists:roles,id',
+            'toko_id' => 'nullable|integer|exists:tokos,id'
+        ]);
+
+        $user->update([
+            'name' => $validatedData['name'],
+            'email' => $validatedData['email'],
+            'password' => bcrypt($validatedData['password']),
+        ]);
+
+        $user->roles()->sync([$validatedData['role_id']]);
+        if (isset($validatedData['toko_id'])) {
+            $user->tokos()->sync([$validatedData['toko_id']]);
+        }
+
+        return $this->apiResponseOk(
+            data: $user->transformed(),
+            message: 'User updated successfully.'
+        );
+    }
+
     #[OA\Post(
         path: '/update-password',
         operationId: 'updatePassword',
@@ -465,6 +640,74 @@ class UserController extends Controller
         return $this->apiResponseOk(
             data: $user->transformed(),
             message: 'Password updated successfully.'
+        );
+    }
+
+
+    #[OA\Delete(
+        path: '/users/{user}',
+        operationId: 'deleteUser',
+        summary: 'Delete user',
+        description: 'Soft deletes a user (the record is kept with a deleted_at timestamp). Requires the delete-users permission.',
+        tags: ['Users'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'user',
+                description: 'ID of the user',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User deleted successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'User deleted successfully.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Forbidden - missing permission delete-users',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Forbidden')
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'User not found',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'No query results for model [App\\Models\\User] 1')
+                    ]
+                )
+            )
+        ]
+    )]
+    public function destroyUser(User $user): JsonResponse
+    {
+        $user->delete();
+        return $this->apiResponseOk(
+            message: 'User deleted successfully.'
         );
     }
 }

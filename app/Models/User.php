@@ -52,6 +52,54 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted()
+    {
+        
+        static::created(function ($model) {
+            //buat aktivitas
+            \App\Models\Aktivitas\Aktivitas::create([
+                'user_id' => auth()->id(),
+                'tipe' => 'creating',
+                'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
+                'data_id' => $model->id,
+                'waktu' => now(),
+                'judul' => auth()->user()->name . ' membuat User transaksi ' . $model->name,
+            ]);
+        });
+
+        static::updating(function ($model) {
+            
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'editing',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
+                    'data_id' => $model->id,
+                    'waktu' => now(),
+                    'judul' => $user->name . ' mengedit User transaksi ' . $model->name,
+                ]);
+            }
+        });
+
+        static::deleting(function ($model) {
+            
+            //buat aktivitas
+            if (auth()->check()) {
+                $user = auth()->user();
+                \App\Models\Aktivitas\Aktivitas::create([
+                    'user_id' => auth()->id(),
+                    'tipe' => 'deleting',
+                    'aktivitas_table_id' => \App\Models\Aktivitas\AktivitasTable::where('name', 'Master')->first()->id,
+                    'data_id' => $model->id,
+                    'waktu' => now(),
+                    'judul' => $user->name . ' menghapus User transaksi ' . $model->name,
+                ]);
+            }
+        });
+    }
+
     public function transformed(): array
     {
         //contoh filter label = Rina · Toko A
@@ -69,6 +117,8 @@ class User extends Authenticatable
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
             'roles' => $this->roles->map(fn($role) => $role->transformed()),
+            'role_id' => $this->rolesOne()?->id,
+            'toko_id' => $this->tokosOne()?->id,
         ];
     }
 
@@ -163,5 +213,10 @@ class User extends Authenticatable
     public function tokos(): BelongsToMany
     {
         return $this->belongsToMany(Toko::class, 'toko_users', 'user_id', 'toko_id');
+    }
+
+    public function tokosOne()
+    {
+        return $this->belongsToMany(Toko::class, 'toko_users', 'user_id', 'toko_id')->first();
     }
 }

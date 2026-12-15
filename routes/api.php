@@ -111,6 +111,9 @@ Route::prefix('internal')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [UserController::class, 'me']);
         Route::get('/users', [UserController::class, 'index'])->middleware('permission:view-users');
+        Route::post('/users', [UserController::class, 'storeUser'])->middleware('permission:create-users');
+        Route::get('/users/{user}', [UserController::class, 'showUser'])->middleware('permission:show-users');
+        Route::put('/users/{user}', [UserController::class, 'updateUser'])->middleware('permission:edit-users');
         Route::post('/update-password', [UserController::class, 'updatePassword']);
 
         // - cek harga
