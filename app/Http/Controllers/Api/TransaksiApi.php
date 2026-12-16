@@ -811,12 +811,14 @@ class TransaksiApi extends Controller
         $request->merge(['tanggal' => $tanggal]);
 
         $validatedData = $request->validate([
-            ...$this->model->getValidationRules()
+            ...$this->model->getValidationRules(),
+            'type' => ['nullable', 'string']
         ]);
 
         //validasi tambahan
         $choosenTransaksiKategori = TransaksiKategori::find($validatedData['transaksi_kategori_id']);
-        if ($choosenTransaksiKategori->type !== $validatedData['type']) {
+        $choosenTransaksiTipe = TransaksiTipe::find($validatedData['transaksi_tipe_id']);
+        if ($choosenTransaksiKategori->type !== $choosenTransaksiTipe->name) {
             return $this->apiResponseError(
                 message: 'Type Transaksi Harus mengikuti kategori yang dipilih',
                 status: 422
