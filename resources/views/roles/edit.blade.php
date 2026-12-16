@@ -57,7 +57,7 @@
                                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                                     @foreach($group['permissions'] as $permission)
                                         <div>
-                                            <x-forms.checkbox 
+                                            <x-forms.checkboxrole 
                                                 name="permissions[]" 
                                                 value="{{ $permission['id'] }}" 
                                                 label="{{ $permission['label'] }}"
