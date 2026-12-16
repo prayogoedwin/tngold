@@ -1226,6 +1226,15 @@ class PembelianApi extends Controller
     }
     public function updateInternal(Request $request, Pembelian $pembelian)
     {
+
+        
+
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
+
+        $status = 'completed';
+        $request->merge(['status' => $status]);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
