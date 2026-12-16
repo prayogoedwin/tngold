@@ -1243,10 +1243,9 @@ class PembelianApi extends Controller
             'details' => ['required', 'array', 'min:1'],
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
-            'details.*.satuan' => ['required', 'string'],
-            'details.*.jumlah' => ['required', 'numeric'],
-            'details.*.harga_per_satuan' => ['required', 'numeric'],
-            'details.*.total_harga' => ['required', 'numeric'],
+
+            'details.*.berat' => ['required', 'numeric'],
+            'details.*.keterangan' => ['nullable', 'string']
         ]);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
@@ -1262,6 +1261,22 @@ class PembelianApi extends Controller
                     message: 'Total harga pembelian melebihi saldo yang tersedia.',
                     status: 422
                 );
+            }
+        }
+
+        //fill jumlah dan satuan ambil dari harga emas
+        for ($i = 0; $i < count($validatedData['details']); $i++) {
+            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
+                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
+                ->first();
+
+            // dd($hargaEmas);
+
+            if ($hargaEmas) {
+                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
+                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
+                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
+                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
             }
         }
 
