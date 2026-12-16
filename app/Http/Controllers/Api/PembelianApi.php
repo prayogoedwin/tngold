@@ -1150,8 +1150,8 @@ class PembelianApi extends Controller
             'toko_id' => ['required', 'exists:tokos,id'],
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal_id' => ['required', 'string'],
-            'details.*.kadar_id' => ['required'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
+            'details.*.kadar_id' => ['required', 'integer'],
             'details.*.satuan' => ['required', 'string'],
             'details.*.jumlah' => ['required', 'numeric'],
             'details.*.harga_per_satuan' => ['required', 'numeric'],
@@ -1241,8 +1241,8 @@ class PembelianApi extends Controller
             'toko_id' => ['required', 'exists:tokos,id'],
 
             'details' => ['required', 'array', 'min:1'],
-            'details.*.emas_asal_id' => ['required', 'string'],
-            'details.*.kadar_id' => ['required'],
+            'details.*.emas_asal_id' => ['required', 'integer'],
+            'details.*.kadar_id' => ['required', 'integer'],
             'details.*.satuan' => ['required', 'string'],
             'details.*.jumlah' => ['required', 'numeric'],
             'details.*.harga_per_satuan' => ['required', 'numeric'],
