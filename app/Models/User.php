@@ -117,8 +117,7 @@ class User extends Authenticatable
             'email_verified_at' => $this->email_verified_at,
             'theme_preference' => $this->theme_preference,
             'roles' => $this->roles->map(fn($role) => $role->transformed()),
-            'role_id' => $this->rolesOne()?->id,
-            'toko_id' => $this->tokosOne()?->id,
+            
         ];
     }
 
