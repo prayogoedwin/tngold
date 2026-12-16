@@ -41,11 +41,12 @@ class Transaksi extends Model
                 $model->updated_by = auth()->id();
             }
 
-            // Auto generate kode transaksi
+            // Auto generate kode
             $t = $model->transaksi_tipe_id == 1 ? 'M' : 'K';
             $p = date('Ym');
 
-            $lastKode = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)
+            $lastKode = self::withTrashed()
+                ->where('transaksi_tipe_id', $model->transaksi_tipe_id)
                 ->whereYear('tanggal', date('Y'))
                 ->whereMonth('tanggal', date('m'))
                 ->where('kode', 'like', $t . $p . '#%')
