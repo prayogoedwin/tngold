@@ -49,11 +49,11 @@ Route::prefix('pembelian')->group(function () {
         Route::delete('transaksis/{transaksi}', [TransaksiApi::class, 'destroy'])->middleware('permission:delete-pembelians');
 
         //resource transaksi-kategori
-        Route::get('transaksi-kategoris', [TransaksiKategoriApi::class, 'index'])->name('transaksi-kategoris.index')->middleware('permission:view-pembelians');
-        Route::post('transaksi-kategoris', [TransaksiKategoriApi::class, 'store'])->name('transaksi-kategoris.store')->middleware('permission:create-pembelians');
-        Route::get('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'show'])->name('transaksi-kategoris.show')->middleware('permission:show-pembelians');
-        Route::put('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'update'])->name('transaksi-kategoris.update')->middleware('permission:edit-pembelians');
-        Route::delete('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'destroy'])->name('transaksi-kategoris.destroy')->middleware('permission:delete-pembelians');
+        Route::get('transaksi-kategoris', [TransaksiKategoriApi::class, 'index'])->middleware('permission:view-pembelians');
+        Route::post('transaksi-kategoris', [TransaksiKategoriApi::class, 'store'])->middleware('permission:create-pembelians');
+        Route::get('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'show'])->middleware('permission:show-pembelians');
+        Route::put('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'update'])->middleware('permission:edit-pembelians');
+        Route::delete('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'destroy'])->middleware('permission:delete-pembelians');
 
         // - pembelian
         Route::get('pembelians', [PembelianApi::class, 'indexPembelian'])->middleware('permission:view-pembelians');
@@ -143,11 +143,11 @@ Route::prefix('internal')->group(function () {
         Route::delete('transaksis/{transaksi}', [TransaksiApi::class, 'destroy'])->middleware('permission:delete-transaksis');
 
         //resource transaksi-kategori
-        Route::get('transaksi-kategoris', [TransaksiKategoriApi::class, 'index'])->name('transaksi-kategoris.index')->middleware('permission:view-transaksi-kategoris');
-        Route::post('transaksi-kategoris', [TransaksiKategoriApi::class, 'store'])->name('transaksi-kategoris.store')->middleware('permission:create-transaksi-kategoris');
-        Route::get('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'show'])->name('transaksi-kategoris.show')->middleware('permission:show-transaksi-kategoris');
-        Route::put('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'update'])->name('transaksi-kategoris.update')->middleware('permission:edit-transaksi-kategoris');
-        Route::delete('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'destroy'])->name('transaksi-kategoris.destroy')->middleware('permission:delete-transaksi-kategoris');
+        Route::get('transaksi-kategoris', [TransaksiKategoriApi::class, 'index'])->middleware('permission:view-transaksi-kategoris');
+        Route::post('transaksi-kategoris', [TransaksiKategoriApi::class, 'store'])->middleware('permission:create-transaksi-kategoris');
+        Route::get('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'show'])->middleware('permission:show-transaksi-kategoris');
+        Route::put('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'update'])->middleware('permission:edit-transaksi-kategoris');
+        Route::delete('transaksi-kategoris/{transaksiKategori}', [TransaksiKategoriApi::class, 'destroy'])->middleware('permission:delete-transaksi-kategoris');
 
         // - pembelian
         Route::get('pembelians', [PembelianApi::class, 'indexInternal'])->middleware('permission:view-pembelians');
