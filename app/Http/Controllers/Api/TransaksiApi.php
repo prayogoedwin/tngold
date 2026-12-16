@@ -658,7 +658,8 @@ class TransaksiApi extends Controller
     {
 
 
-        
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
@@ -806,6 +807,8 @@ class TransaksiApi extends Controller
     public function update(Request $request, Transaksi $transaksi)
     {
         
+        $tanggal = now();
+        $request->merge(['tanggal' => $tanggal]);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()

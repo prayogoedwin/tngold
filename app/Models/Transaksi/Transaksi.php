@@ -256,6 +256,11 @@ class Transaksi extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function deletedBy()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
+
     public function transaksiTipe()
     {
         return $this->belongsTo(TransaksiTipe::class, 'transaksi_tipe_id');
