@@ -39,7 +39,7 @@ class Pembelian extends Model
                 $model->updated_by = auth()->id();
 
                 //format no_invoice = P[tahun][bulan]#[id]
-                $no_invoice = 'temp';
+                $no_invoice = 'temp' . rand(1000, 9999);
                 $model->no_invoice = $no_invoice;
             }
         });

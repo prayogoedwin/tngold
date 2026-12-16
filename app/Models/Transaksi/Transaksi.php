@@ -41,14 +41,22 @@ class Transaksi extends Model
                 $model->updated_by = auth()->id();
             }
 
-            // auto-generate kode
-            //contoh format = K202611#4
-
+            // Auto generate kode transaksi
             $t = $model->transaksi_tipe_id == 1 ? 'M' : 'K';
             $p = date('Ym');
-            $count = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)->whereYear('tanggal', date('Y'))->whereMonth('tanggal', date('m'))->count() + 1;
-            $model->kode = $t . $p . '#' . $count;
 
+            $lastKode = self::where('transaksi_tipe_id', $model->transaksi_tipe_id)
+                ->whereYear('tanggal', date('Y'))
+                ->whereMonth('tanggal', date('m'))
+                ->where('kode', 'like', $t . $p . '#%')
+                ->orderByRaw('CAST(SUBSTRING_INDEX(kode, "#", -1) AS UNSIGNED) DESC')
+                ->value('kode');
+
+            $count = $lastKode
+                ? ((int) substr($lastKode, strpos($lastKode, '#') + 1)) + 1
+                : 1;
+
+            $model->kode = $t . $p . '#' . $count;
         });
 
         static::created(function ($model) {
@@ -173,7 +181,7 @@ class Transaksi extends Model
                     'inEditForm' => false,
                     'inShowPage' => true,
                 ],
-                
+
                 [
                     'name' => 'tanggal',
                     'data' => 'tanggal',
@@ -212,7 +220,7 @@ class Transaksi extends Model
                     'inCreateForm' => true,
                     'inEditForm' => true,
                     'inShowPage' => true,
-                ],   
+                ],
             ]
         ];
     }
