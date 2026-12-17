@@ -22,7 +22,11 @@ class TransaksiKategori extends Model
         'deleted_by'
 
     ];
-    protected $casts = [];
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime'
+    ];
 
     protected static function booted()
     {

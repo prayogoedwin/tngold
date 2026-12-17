@@ -31,6 +31,9 @@ class Transaksi extends Model
         'toko_id' => 'integer',
         'transaksi_kategori_id' => 'integer',
         'tanggal' => 'date',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime'
     ];
 
     protected static function booted()

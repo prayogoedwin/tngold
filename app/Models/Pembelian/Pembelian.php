@@ -29,6 +29,9 @@ class Pembelian extends Model
     protected $casts = [
         'tanggal' => 'datetime',
         'admin_can_edit' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime'
     ];
 
     protected static function booted()
