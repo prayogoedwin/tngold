@@ -91,7 +91,7 @@ class TransaksiController extends Controller
     public function createPemasukan()
     {
         $structure = (new Transaksi())->structure();
-        $structure['columns'][0]['options'] = TransaksiKategori::where('type', 'IN')->pluck('name', 'id')->toArray();
+        $structure['columns'][1]['options'] = TransaksiKategori::where('type', 'IN')->pluck('name', 'id')->toArray();
 
         // dd($structure);
         return view('dynamiccrud.create', $structure);
@@ -99,7 +99,7 @@ class TransaksiController extends Controller
     public function createPengeluaran()
     {
         $structure = (new Transaksi())->structure();
-        $structure['columns'][0]['options'] = TransaksiKategori::where('type', 'OUT')->pluck('name', 'id')->toArray();
+        $structure['columns'][1]['options'] = TransaksiKategori::where('type', 'OUT')->pluck('name', 'id')->toArray();
         // dd($structure);
         return view('dynamiccrud.create', $structure);
     }
