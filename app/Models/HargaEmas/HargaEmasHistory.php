@@ -121,7 +121,7 @@ class HargaEmasHistory extends Model
         return [
             'id' => $this->id,
             'harga_beli' => $this->harga_beli,
-            'created_at' => $this->created_at,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];
     }
 

@@ -227,10 +227,10 @@ class AppVersion extends Model
             'url_apk_file' => url($this->url_apk_file),
             'kode_akses' => $this->kode_akses,
             'catatan' => $this->catatan,
-            'release_at' => $this->release_at,
+            'release_at' => $this->release_at?->format('Y-m-d H:i:s'),
             'released_by' => $this->released_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }
 

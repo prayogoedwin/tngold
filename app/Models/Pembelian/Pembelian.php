@@ -203,9 +203,9 @@ class Pembelian extends Model
             'total_harga' => $this->totalHarga(),
             'total_berat' => $this->totalBerat(),
             'toko_id' => $this->tokoOne()->id ?? null,
-            'created_at' => $this->created_at,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'created_by' => $this->createdBy->name ?? null,
-            'updated_at' => $this->updated_at,
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'updated_by' => $this->updatedBy->name ?? null,
         ];
     }

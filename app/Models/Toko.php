@@ -150,8 +150,8 @@ class Toko extends Model
             'address' => $this->address,
             'phone' => $this->phone,
             'current_saldo' => $this->currentSaldo(),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }
 
