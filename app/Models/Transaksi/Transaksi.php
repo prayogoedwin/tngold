@@ -248,9 +248,9 @@ class Transaksi extends Model
             'keterangan' => $this->keterangan,
             'toko_id' => $this->toko_id,
             'toko' => $this->toko ? $this->toko : null,
-            'created_at' => $this->created_at?->format('Y-m-d\TH:i:sP'),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'created_by' => $this->createdBy ? $this->createdBy->name : null,
-            'updated_at' => $this->updated_at?->format('Y-m-d\TH:i:sP'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'updated_by' => $this->updatedBy ? $this->updatedBy->name : null,
         ];
     }
