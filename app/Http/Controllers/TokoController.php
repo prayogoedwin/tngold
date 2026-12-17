@@ -67,7 +67,9 @@ class TokoController extends Controller
     {
         $structure = $toko->structure();
         $data = $toko;
-        return view('dynamiccrud.show', array_merge($structure, ['data' => $data]));
+
+        $data->load('pembelians', 'transaksis');
+        return view('tokos.show', array_merge($structure, ['data' => $data]));
     }
 
     public function create()

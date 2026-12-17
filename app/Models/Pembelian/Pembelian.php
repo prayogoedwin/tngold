@@ -232,7 +232,8 @@ class Pembelian extends Model
 
     public function totalBerat()
     {
-        return (float) $this->details()->sum('berat');
+        // max 3 decimal places
+        return (float) number_format($this->details()->sum('berat'), 3, '.', '');
     }
 
     public function getCountDetailString()
