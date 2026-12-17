@@ -82,7 +82,7 @@
                                 Tanggal Transaksi
                             </label>
                             <div class="text-md font-semibold text-gray-900 dark:text-gray-100">
-                                {{ $transaksi->tanggal->format('d F Y H:i') ?? '-' }}
+                                {{ $transaksi->tanggal->format('d F Y') ?? '-' }}
                             </div>
                         </div>
 
