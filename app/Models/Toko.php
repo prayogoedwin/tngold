@@ -89,8 +89,8 @@ class Toko extends Model
                     'label' => 'Code',
                     'required' => false,
                     'inTable' => false,
-                    'inCreateForm' => false,
-                    'inEditForm' => false,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
                     'inShowPage' => true,
                 ],
                 [

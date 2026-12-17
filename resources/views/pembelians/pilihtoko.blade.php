@@ -24,17 +24,44 @@
                     <div class="card-body">
                         <h5>{{ $toko->name }}</h5>
                         <p>{{ $toko->alamat }}</p>
-                        <form action="{{ route('pembelians.simpantoko') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="toko_id" value="{{ $toko->id }}">
-                            <button type="submit" class=" w-100 flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200">
-                                Pilih Toko Ini
-                            </button>
-                        </form>
+                        <button type="button" onclick="openKodeAksesModal({{ $toko->id }})" class=" w-100 flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200">
+                            Pilih Toko Ini
+                        </button>
                     </div>
                 </div>
             </div>
             @endforeach
         </div>
     </div>
+
+    <div id="kode-akses-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded shadow-lg">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Enter Access Code</h2>
+            <form id="tokos-form" method="POST" action="{{ route('pembelians.simpantoko') }}">
+                @csrf
+
+                <input type="hidden" name="_method" value="POST">
+                <input type="hidden" name="toko_id" id="toko-id">
+                <div class="mb-4">
+                    <label for="kode_akses" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Access Code</label>
+                    <input type="text" name="kode_akses" id="kode_akses" class="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:text-gray-100">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeKodeAksesModal()" class="mr-2 px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openKodeAksesModal(id) {
+            document.getElementById('toko-id').value = id;
+            document.getElementById('kode-akses-modal').classList.remove('hidden');
+        }
+
+        function closeKodeAksesModal() {
+            document.getElementById('kode-akses-modal').classList.add('hidden');
+        }
+    </script>
 </x-layouts.app>

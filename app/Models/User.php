@@ -218,4 +218,10 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Toko::class, 'toko_users', 'user_id', 'toko_id')->first();
     }
+
+    public function isRestrictedToAToko(): bool
+    {
+        //jika role admin-toko dan hanya punya satu toko, maka dianggap terbatas pada satu toko
+        return $this->hasRole('admin-toko') && $this->tokos()->count() === 1;
+    }
 }

@@ -34,6 +34,12 @@ class TransaksiController extends Controller
 
             $transaksis = Transaksi::query()->with('transaksiKategori', 'toko', 'transaksiTipe');
 
+            //jika user restricted ke toko tertentu, filter transaksi berdasarkan toko yang dipilih
+            if (auth()->user()->isRestrictedToAToko()) {
+                $selectedTokoId = session('selected_toko_id');
+                $transaksis->where('toko_id', $selectedTokoId);
+            }
+
             //apply filters based on request parameters
             if($request->filled(['startdate','enddate'])) {
                 $start = Carbon::parse($request->startdate)->toDateString();

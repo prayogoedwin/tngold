@@ -31,7 +31,7 @@ class PembelianController extends Controller
 
             //validasi session toko
             $user = auth()->user();
-            if ($user->hasRole('admin-toko') && ! $user->tokos()->where('id', session('selected_toko_id'))->exists()) {
+            if ($user->isRestrictedToAToko() && ! $user->tokos()->where('id', session('selected_toko_id'))->exists()) {
                 return redirect()->route('pembelians.pilihToko')->with('error', 'Anda tidak memiliki akses ke toko ini.');
             }
 
@@ -53,11 +53,24 @@ class PembelianController extends Controller
     // Proses simpan pilihan toko ke session
     public function simpanPilihanToko(Request $request)
     {
+        // dd($request->all());
         $request->validate([
-            'toko_id' => 'required|exists:tokos,id'
+            'toko_id' => 'required|exists:tokos,id',
+            'kode_akses' => 'nullable|string'
         ]);
+        // dd($request->all());
 
         $toko = Toko::find($request->toko_id);
+
+        if ($toko->code && $toko->code != $request->kode_akses) {
+            return redirect()->route('pembelians.pilihToko')->with('error', 'Kode akses salah.');
+        }
+
+        //jika user restricted ke toko tertentu, pastikan toko yang dipilih sesuai dengan akses user
+        $user = auth()->user();
+        if ($user->isRestrictedToAToko() && ! $user->tokos()->where('id', $toko->id)->exists()) {
+            return redirect()->route('pembelians.pilihToko')->with('error', 'Anda tidak memiliki akses ke toko ini.');
+        }
 
         // Simpan ke session
         session([
@@ -67,7 +80,7 @@ class PembelianController extends Controller
         ]);
 
 
-
+        // dd(session()->all());
         return to_route('pembelians.index')->with('status', 'Berhasil memilih toko: ' . $toko->name);
     }
 

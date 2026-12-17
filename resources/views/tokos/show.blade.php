@@ -93,6 +93,41 @@
             </div>
 
             <div class="mt-4">
+                <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-4">Admin Toko</h3>
+                <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                            <tr>
+                                <th class="px-4 py-3">No</th>
+                                <th class="px-4 py-3 text-center">Nama Admin</th>
+                                <th class="px-4 py-3 text-center">Email</th>
+                                <th class="px-4 py-3 text-center">Role</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            @foreach($data->users->take(5) as $index => $user)
+                            <tr class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                                <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">
+                                    {{ $index + 1 }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <a href="{{ route('users.show', $user) }}">{{ $user->name }}</a>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    {{ $user->email }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    {{ $user->roles->pluck('name')->join(', ') }}
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        
+                    </table>
+                </div>
+            </div>
+
+            <div class="mt-4">
                 <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-4">5 Riwayat Pembelian Terbaru</h3>
                 <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
                     <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
