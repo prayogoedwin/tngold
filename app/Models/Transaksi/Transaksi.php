@@ -36,6 +36,11 @@ class Transaksi extends Model
         'deleted_at' => 'datetime'
     ];
 
+    protected function serializeDate(\DateTimeInterface $date)
+    {
+        return $date->format('Y-m-d\TH:i:sP');
+    }
+
     protected static function booted()
     {
         static::creating(function ($model) {
@@ -243,9 +248,9 @@ class Transaksi extends Model
             'keterangan' => $this->keterangan,
             'toko_id' => $this->toko_id,
             'toko' => $this->toko ? $this->toko : null,
-            'created_at' => $this->created_at,
+            'created_at' => $this->created_at?->format('Y-m-d\TH:i:sP'),
             'created_by' => $this->createdBy ? $this->createdBy->name : null,
-            'updated_at' => $this->updated_at,
+            'updated_at' => $this->updated_at?->format('Y-m-d\TH:i:sP'),
             'updated_by' => $this->updatedBy ? $this->updatedBy->name : null,
         ];
     }
