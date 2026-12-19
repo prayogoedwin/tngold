@@ -202,7 +202,7 @@
                 },
                 columns: columns,
                 order: [
-                    [0, 'asc']
+                    [0, 'desc']
                 ],
                 language: {
                     search: "_INPUT_",
