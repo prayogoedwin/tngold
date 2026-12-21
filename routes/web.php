@@ -9,7 +9,9 @@ use App\Http\Controllers\Transaksi\TransaksiKategoriController;
 use App\Http\Controllers\Transaksi\TransaksiController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\HargaEmas\HargaEmasController;
+use App\Http\Controllers\HargaEmas\HargaEmasEmasAsalController;
 use App\Http\Controllers\HargaEmas\HargaEmasHistoryController;
+use App\Http\Controllers\HargaEmas\HargaEmasKadarController;
 use App\Http\Controllers\PembelianController;
 use Illuminate\Support\Facades\Route;
 
@@ -126,6 +128,28 @@ Route::middleware(['auth'])->group(function () {
     Route::get('harga-emas-history/{hargaEmasHistory}/edit', [HargaEmasHistoryController::class, 'edit'])->name('harga-emas-history.edit')->middleware('permission:edit-harga-emas-history');
     Route::put('harga-emas-history/{hargaEmasHistory}', [HargaEmasHistoryController::class, 'update'])->name('harga-emas-history.update')->middleware('permission:edit-harga-emas-history');
     Route::delete('harga-emas-history/{hargaEmasHistory}', [HargaEmasHistoryController::class, 'destroy'])->name('harga-emas-history.destroy')->middleware('permission:delete-harga-emas-history');
+
+    //resource hargaemas emas asal
+    Route::get('harga-emas-emas-asal', [HargaEmasEmasAsalController::class, 'index'])->name('harga-emas-emas-asal.index')->middleware('permission:view-harga-emas-emas-asal');
+    Route::get('harga-emas-emas-asal/indexTable', [HargaEmasEmasAsalController::class, 'indexTable'])->name('harga-emas-emas-asal.indexTable')->middleware('permission:view-harga-emas-emas-asal');
+    Route::get('harga-emas-emas-asal/export', [HargaEmasEmasAsalController::class, 'export'])->name('harga-emas-emas-asal.export')->middleware('permission:download-harga-emas-emas-asal');
+    Route::get('harga-emas-emas-asal/create', [HargaEmasEmasAsalController::class, 'create'])->name('harga-emas-emas-asal.create')->middleware('permission:create-harga-emas-emas-asal');
+    Route::post('harga-emas-emas-asal', [HargaEmasEmasAsalController::class, 'store'])->name('harga-emas-emas-asal.store')->middleware('permission:create-harga-emas-emas-asal');
+    Route::get('harga-emas-emas-asal/{hargaEmasEmasAsal}', [HargaEmasEmasAsalController::class, 'show'])->name('harga-emas-emas-asal.show')->middleware('permission:show-harga-emas-emas-asal');
+    Route::get('harga-emas-emas-asal/{hargaEmasEmasAsal}/edit', [HargaEmasEmasAsalController::class, 'edit'])->name('harga-emas-emas-asal.edit')->middleware('permission:edit-harga-emas-emas-asal');
+    Route::put('harga-emas-emas-asal/{hargaEmasEmasAsal}', [HargaEmasEmasAsalController::class, 'update'])->name('harga-emas-emas-asal.update')->middleware('permission:edit-harga-emas-emas-asal');
+    Route::delete('harga-emas-emas-asal/{hargaEmasEmasAsal}', [HargaEmasEmasAsalController::class, 'destroy'])->name('harga-emas-emas-asal.destroy')->middleware('permission:delete-harga-emas-emas-asal');
+
+    //resource hargaemas kadar
+    Route::get('harga-emas-kadars', [HargaEmasKadarController::class, 'index'])->name('harga-emas-kadars.index')->middleware('permission:view-harga-emas-kadars');
+    Route::get('harga-emas-kadars/indexTable', [HargaEmasKadarController::class, 'indexTable'])->name('harga-emas-kadars.indexTable')->middleware('permission:view-harga-emas-kadars');
+    Route::get('harga-emas-kadars/export', [HargaEmasKadarController::class, 'export'])->name('harga-emas-kadars.export')->middleware('permission:download-harga-emas-kadars');
+    Route::get('harga-emas-kadars/create', [HargaEmasKadarController::class, 'create'])->name('harga-emas-kadars.create')->middleware('permission:create-harga-emas-kadars');
+    Route::post('harga-emas-kadars', [HargaEmasKadarController::class, 'store'])->name('harga-emas-kadars.store')->middleware('permission:create-harga-emas-kadars');
+    Route::get('harga-emas-kadars/{hargaEmasKadar}', [HargaEmasKadarController::class, 'show'])->name('harga-emas-kadars.show')->middleware('permission:show-harga-emas-kadars');
+    Route::get('harga-emas-kadars/{hargaEmasKadar}/edit', [HargaEmasKadarController::class, 'edit'])->name('harga-emas-kadars.edit')->middleware('permission:edit-harga-emas-kadars');
+    Route::put('harga-emas-kadars/{hargaEmasKadar}', [HargaEmasKadarController::class, 'update'])->name('harga-emas-kadars.update')->middleware('permission:edit-harga-emas-kadars');
+    Route::delete('harga-emas-kadars/{hargaEmasKadar}', [HargaEmasKadarController::class, 'destroy'])->name('harga-emas-kadars.destroy')->middleware('permission:delete-harga-emas-kadars');
 
     //resource pembelians
     Route::get('pembelians/pilihToko', [PembelianController::class, 'pilihToko'])->name('pembelians.pilihToko')->middleware('permission:view-pembelians');

@@ -73,6 +73,22 @@ class RolePermissionSeeder extends Seeder
             'download-harga-emas-history',
             'delete-harga-emas-history',
 
+            //harga emas emas asal
+            'view-harga-emas-emas-asal',
+            'show-harga-emas-emas-asal',
+            'create-harga-emas-emas-asal',
+            'edit-harga-emas-emas-asal',
+            'download-harga-emas-emas-asal',
+            'delete-harga-emas-emas-asal',
+
+            //harga emas kadars
+            'view-harga-emas-kadars',
+            'show-harga-emas-kadars',
+            'create-harga-emas-kadars',
+            'edit-harga-emas-kadars',
+            'download-harga-emas-kadars',
+            'delete-harga-emas-kadars',
+
             //pembelians
             'view-pembelians',
             'show-pembelians',
@@ -157,6 +173,20 @@ class RolePermissionSeeder extends Seeder
                 'edit-harga-emas-history',
                 'download-harga-emas-history',
                 'delete-harga-emas-history',
+
+                'create-harga-emas-emas-asal',
+                'view-harga-emas-emas-asal',
+                'show-harga-emas-emas-asal',
+                'edit-harga-emas-emas-asal',
+                'download-harga-emas-emas-asal',
+                'delete-harga-emas-emas-asal',
+
+                'create-harga-emas-kadars',
+                'view-harga-emas-kadars',
+                'show-harga-emas-kadars',
+                'edit-harga-emas-kadars',
+                'download-harga-emas-kadars',
+                'delete-harga-emas-kadars',
 
                 'create-pembelians',
                 'view-pembelians',

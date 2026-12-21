@@ -22,9 +22,7 @@ class HargaEmasKadar extends Model
     ];
 
     protected $casts = [
-        'kadar' => 'integer',
-        'jumlah' => 'integer',
-        'harga_beli' => 'integer',
+        
         'created_by' => 'integer',
         'updated_by' => 'integer',
         'deleted_by' => 'integer',

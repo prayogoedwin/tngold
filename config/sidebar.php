@@ -76,9 +76,31 @@ return [
     [
         'title' => 'Harga Emas',
         'icon' => 'fas-coins',
-        'route' => 'harga-emas.index',
-        'active' => 'harga-emas*',
-        'permission' => 'view-harga-emas',
+        'active' => ['harga-emas.*', 'harga-emas-emas-asal.*', 'harga-emas-kadars.*'],
+        'permission' => ['view-harga-emas', 'view-harga-emas-emas-asal', 'view-harga-emas-kadars'],
+        'children' => [
+            [
+                'title' => 'Harga Emas',
+                'icon' => 'fas-coins',
+                'route' => 'harga-emas.index',
+                'active' => 'harga-emas.*',
+                'permission' => 'view-harga-emas',
+            ],
+            [
+                'title' => 'Emas Asal',
+                'icon' => 'fas-list',
+                'route' => 'harga-emas-emas-asal.index',
+                'active' => 'harga-emas-emas-asal*',
+                'permission' => 'view-harga-emas-emas-asal',
+            ],
+            [
+                'title' => 'Kadar',
+                'icon' => 'fas-percentage',
+                'route' => 'harga-emas-kadars.index',
+                'active' => 'harga-emas-kadars*',
+                'permission' => 'view-harga-emas-kadars',
+            ],
+        ],
     ],
     [
         'title' => 'App Versions',
