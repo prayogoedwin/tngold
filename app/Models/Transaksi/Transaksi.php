@@ -208,7 +208,7 @@ class Transaksi extends Model
                     'name' => 'nominal',
                     'data' => 'nominal',
                     'display_value' => 'nominal',
-                    'type' => 'number',
+                    'type' => 'money',
                     'validation' => 'required|integer|min:0',
                     'label' => 'Nominal',
                     'required' => false,
@@ -278,6 +278,11 @@ class Transaksi extends Model
     public function transaksiKategori()
     {
         return $this->belongsTo(TransaksiKategori::class, 'transaksi_kategori_id');
+    }
+
+    public function pembelians()
+    {
+        return $this->belongsToMany(\App\Models\Pembelian\Pembelian::class, 'transaksi_pembelians', 'transaksi_id', 'pembelian_id');
     }
 
     public function toko()

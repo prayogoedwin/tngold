@@ -165,4 +165,9 @@
             @endif
         </dl>
     </div>
+
+    {{-- bagian tambahan khusus halaman tertentu (mis. detail pembelian di transaksi) --}}
+    @if (!empty($extraView))
+    @include($extraView)
+    @endif
 </x-layouts.app>

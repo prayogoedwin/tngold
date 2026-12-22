@@ -91,7 +91,15 @@ class TransaksiController extends Controller
     {
         $structure = $transaksi->structure();
         $data = $transaksi;
-        return view('dynamiccrud.show', array_merge($structure, ['data' => $data]));
+
+        // transaksi dari pembelian: tampilkan juga detail pembeliannya
+        $pembelians = $transaksi->pembelians()->with('details.emas_asal', 'details.kadar')->get();
+
+        return view('dynamiccrud.show', array_merge($structure, [
+            'data' => $data,
+            'pembelians' => $pembelians,
+            'extraView' => $pembelians->isNotEmpty() ? 'transaksi.partials.detail-pembelian' : null,
+        ]));
     }
 
     public function createPemasukan()
