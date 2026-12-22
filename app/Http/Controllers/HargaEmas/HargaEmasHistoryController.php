@@ -30,7 +30,12 @@ class HargaEmasHistoryController extends Controller
     {
         if (request()->ajax()) {
 
-            $hargaEmasHistory = HargaEmasHistory::query();
+            // admin-toko hanya melihat histori harga tokonya sendiri
+            $hargaEmasHistory = HargaEmasHistory::query()
+                ->when(auth()->user()->restrictedTokoId(), fn($q, $tokoId) => $q->whereHas(
+                    'hargaEmas',
+                    fn($h) => $h->where('toko_id', $tokoId)
+                ));
             
             return DataTables::of($hargaEmasHistory)
                 ->addIndexColumn()
@@ -71,6 +76,8 @@ class HargaEmasHistoryController extends Controller
 
     public function show(HargaEmasHistory $hargaEmasHistory)
     {
+        abort_unless($hargaEmasHistory->hargaEmas?->bisaDiaksesOleh(auth()->user()), 404);
+
         $structure = $hargaEmasHistory->structure();
         $data = $hargaEmasHistory;
         return view('dynamiccrud.show', array_merge($structure, ['data' => $data]));
@@ -96,6 +103,8 @@ class HargaEmasHistoryController extends Controller
 
     public function edit(HargaEmasHistory $hargaEmasHistory)
     {
+        abort_unless($hargaEmasHistory->hargaEmas?->bisaDiaksesOleh(auth()->user()), 404);
+
         $structure = $hargaEmasHistory->structure();
         $data = $hargaEmasHistory;
         return view('dynamiccrud.edit', array_merge($structure, ['data' => $data]));
@@ -103,6 +112,8 @@ class HargaEmasHistoryController extends Controller
 
     public function update(Request $request, HargaEmasHistory $hargaEmasHistory)
     {
+        abort_unless($hargaEmasHistory->hargaEmas?->bisaDiaksesOleh(auth()->user()), 404);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
@@ -114,6 +125,8 @@ class HargaEmasHistoryController extends Controller
 
     public function destroy(HargaEmasHistory $hargaEmasHistory)
     {
+        abort_unless($hargaEmasHistory->hargaEmas?->bisaDiaksesOleh(auth()->user()), 404);
+
         $hargaEmasHistory->delete();
         return redirect()->route('harga-emas-history.index')->with('success', 'Harga Emas History deleted successfully.');
     }

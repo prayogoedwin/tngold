@@ -7,6 +7,7 @@ use App\Models\HargaEmas\HargaEmas;
 use App\Models\HargaEmas\HargaEmasEmasAsal;
 use App\Models\HargaEmas\HargaEmasKadar;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
 
 class HargaEmasApi extends Controller
@@ -111,7 +112,10 @@ class HargaEmasApi extends Controller
         $kategori = $request->integer('kategori');
 
 
-        $hargaEmas = HargaEmas::query();
+        // hanya harga toko user (aplikasi android) / ?toko_id= untuk user internal
+        $hargaEmas = HargaEmas::query()
+            ->with('toko')
+            ->forToko($this->tokoIdRequest($request));
 
         if ($kategori) {
             $hargaEmas->where('emas_asal_id', $kategori);
@@ -260,7 +264,16 @@ class HargaEmasApi extends Controller
         ]);
 
 
-        $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['emas_asal_id'])
+        $tokoId = $this->tokoIdRequest($request);
+        if (!$tokoId) {
+            return $this->apiResponseError(
+                message: 'toko_id wajib diisi untuk user yang tidak terikat toko.',
+                status: 422
+            );
+        }
+
+        $hargaEmas = HargaEmas::where('toko_id', $tokoId)
+            ->where('emas_asal_id', $validatedData['emas_asal_id'])
             ->where('kadar_id', $validatedData['kadar_id'])
             ->first();
 
@@ -371,8 +384,10 @@ class HargaEmasApi extends Controller
             )
         ]
     )]
-    public function show(HargaEmas $hargaEmas)
+    public function show(Request $request, HargaEmas $hargaEmas)
     {
+        $this->pastikanAkses($request, $hargaEmas);
+
         $structure = $hargaEmas->structure();
         $data = $hargaEmas;
 
@@ -484,8 +499,15 @@ class HargaEmasApi extends Controller
             'kadar' => 'required|string',
             'satuan' => 'required|string',
             'jumlah' => 'required|numeric',
-            'harga_beli' => 'required|numeric'
+            'harga_beli' => 'required|numeric',
+            'toko_id' => 'nullable|integer|exists:tokos,id',
         ]);
+
+        // user terikat toko selalu tokonya sendiri; user internal wajib kirim toko_id
+        $validatedData['toko_id'] = $this->tokoIdRequest($request);
+        if (!$validatedData['toko_id']) {
+            throw ValidationException::withMessages(['toko_id' => 'toko_id wajib diisi.']);
+        }
 
         $emasAsal = HargaEmasEmasAsal::where('name', $validatedData['emas_asal'])->first();
         //jika belum ada maka buat
@@ -508,6 +530,7 @@ class HargaEmasApi extends Controller
         unset($validatedData['emas_asal']);
         unset($validatedData['kadar']);
 
+        HargaEmas::assertUnik($validatedData);
 
         $hargaEmas = HargaEmas::create($validatedData);
 
@@ -630,6 +653,8 @@ class HargaEmasApi extends Controller
     )]
     public function update(Request $request, HargaEmas $hargaEmas)
     {
+        $this->pastikanAkses($request, $hargaEmas);
+
         $validatedData = $request->validate([
             'name' => 'nullable|string|max:255',
             'emas_asal' => 'required|string',
@@ -659,6 +684,13 @@ class HargaEmasApi extends Controller
         $validatedData['kadar_id'] = $kadar->id;
         unset($validatedData['emas_asal']);
         unset($validatedData['kadar']);
+
+        // toko tidak berubah, kecuali user internal (tanpa toko) mengirim toko_id
+        $validatedData['toko_id'] = $request->user()?->tokos()->value('tokos.id')
+            ? $hargaEmas->toko_id
+            : ($request->integer('toko_id') ?: $hargaEmas->toko_id);
+
+        HargaEmas::assertUnik($validatedData, $hargaEmas->id);
 
         $hargaEmas->update($validatedData);
 
@@ -727,12 +759,39 @@ class HargaEmasApi extends Controller
             )
         ]
     )]
-    public function destroy(HargaEmas $hargaEmas)
+    public function destroy(Request $request, HargaEmas $hargaEmas)
     {
+        $this->pastikanAkses($request, $hargaEmas);
+
         $hargaEmas->delete();
         return $this->apiResponseOk(
             data: null,
             message: 'Harga Emas deleted successfully.'
         );
+    }
+
+    /**
+     * Toko untuk request ini. User yang terikat toko (aplikasi android / admin toko) selalu
+     * memakai tokonya sendiri; user tanpa toko (internal / super admin) boleh mengirim toko_id.
+     */
+    private function tokoIdRequest(Request $request): ?int
+    {
+        $userTokoId = $request->user()?->tokos()->value('tokos.id');
+
+        if ($userTokoId) {
+            return (int) $userTokoId;
+        }
+
+        return $request->filled('toko_id') ? $request->integer('toko_id') : null;
+    }
+
+    /**
+     * User yang terikat toko hanya boleh mengakses harga emas tokonya sendiri.
+     */
+    private function pastikanAkses(Request $request, HargaEmas $hargaEmas): void
+    {
+        $userTokoId = $request->user()?->tokos()->value('tokos.id');
+
+        abort_if($userTokoId && (int) $userTokoId !== $hargaEmas->toko_id, 404, 'Harga Emas not found.');
     }
 }

@@ -224,4 +224,16 @@ class User extends Authenticatable
         //jika role admin-toko dan hanya punya satu toko, maka dianggap terbatas pada satu toko
         return $this->hasRole('admin-toko') && $this->tokos()->count() === 1;
     }
+
+    /**
+     * ID toko jika user dibatasi ke satu toko (admin-toko), selain itu null (mis. super admin).
+     */
+    public function restrictedTokoId(): ?int
+    {
+        if (! $this->isRestrictedToAToko()) {
+            return null;
+        }
+
+        return (int) $this->tokos()->value('tokos.id');
+    }
 }

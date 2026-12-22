@@ -147,7 +147,9 @@ class PembelianController extends Controller
     public function create()
     {
         $structure = (new Pembelian())->structure();
-        $hargaEmass = HargaEmas::with(['emasAsal'])->get();
+        $hargaEmass = HargaEmas::with(['emasAsal', 'kadar'])
+            ->where('toko_id', session('selected_toko_id')) // hanya harga toko yang dipilih
+            ->get();
         $asal_emas_options = [];
         foreach ($hargaEmass as $hargaEmas) {
             $asal_emas_options[$hargaEmas->id] = $hargaEmas->emasAsal->name . ' - ' . $hargaEmas->kadar->name;
@@ -189,7 +191,7 @@ class PembelianController extends Controller
 
         // satuan, jumlah, harga_per_satuan & total_harga dihitung ulang di server
         // dari master Harga Emas (nilai dari browser diabaikan)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details'], (int) $selectedTokoId);
 
         // dd($validatedData);
 
@@ -239,7 +241,11 @@ class PembelianController extends Controller
     {
         $structure = $pembelian->structure();
         $data = $pembelian->load('details');
-        $hargaEmass = HargaEmas::get();
+        // harga toko pembelian ini (fallback toko yang dipilih di session)
+        $tokoPembelianId = $pembelian->toko()->value('tokos.id') ?? session('selected_toko_id');
+        $hargaEmass = HargaEmas::with(['emasAsal', 'kadar'])
+            ->where('toko_id', $tokoPembelianId)
+            ->get();
         $asal_emas_options = [];
         foreach ($hargaEmass as $hargaEmas) {
             $asal_emas_options[$hargaEmas->id] = $hargaEmas->emasAsal->name . ' - ' . $hargaEmas->kadar->name;
@@ -280,7 +286,10 @@ class PembelianController extends Controller
 
         // satuan, jumlah, harga_per_satuan & total_harga dihitung ulang di server
         // dari master Harga Emas (nilai dari browser diabaikan)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails(
+            $validatedData['details'],
+            (int) ($pembelian->toko()->value('tokos.id') ?? $selectedTokoId)
+        );
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';

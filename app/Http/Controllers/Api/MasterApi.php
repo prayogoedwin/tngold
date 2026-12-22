@@ -57,9 +57,17 @@ class MasterApi extends Controller
             )
         ]
     )]
-    public function getEmasAsal()
+    public function getEmasAsal(\Illuminate\Http\Request $request)
     {
-        $emasAsal = \App\Models\HargaEmas\HargaEmasEmasAsal::all();
+        // user yang terikat toko (aplikasi android) hanya melihat emas asal yang punya harga di tokonya
+        $tokoId = $request->user()?->tokos()->value('tokos.id');
+
+        $emasAsal = \App\Models\HargaEmas\HargaEmasEmasAsal::query()
+            ->when($tokoId, fn($q) => $q->whereIn(
+                'id',
+                \App\Models\HargaEmas\HargaEmas::where('toko_id', $tokoId)->select('emas_asal_id')
+            ))
+            ->get();
         return $this->apiResponseOk(
             data: $emasAsal->map->transformed(),
         );

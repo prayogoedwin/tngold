@@ -31,8 +31,14 @@ class HargaEmasController extends Controller
         if (request()->ajax()) {
 
             $hargaEmas = HargaEmas::query()
-            ->with('emasAsal', 'kadar')
+            ->with('toko', 'emasAsal', 'kadar')
+            // admin-toko hanya melihat harga tokonya sendiri
+            ->forToko(auth()->user()->restrictedTokoId())
             ;
+
+            if($request->filled('toko_id')) {
+                $hargaEmas->where('toko_id', $request->toko_id);
+            }
 
             if($request->filled('emas_asal_id')) {
                 $hargaEmas->where('emas_asal_id', $request->emas_asal_id);
@@ -75,6 +81,8 @@ class HargaEmasController extends Controller
 
     public function historyIndexTable(HargaEmas $hargaEmas, Request $request)
     {
+        abort_unless($hargaEmas->bisaDiaksesOleh(auth()->user()), 404);
+
         if ($request->ajax()) {
 
             // Ambil seluruh histori dan urutkan dari terlama
@@ -179,8 +187,10 @@ class HargaEmasController extends Controller
 
     public function show(HargaEmas $hargaEmas)
     {
+        abort_unless($hargaEmas->bisaDiaksesOleh(auth()->user()), 404);
+
         $structure = $hargaEmas->structure();
-        $data = $hargaEmas->load('emasAsal', 'kadar');
+        $data = $hargaEmas->load('toko', 'emasAsal', 'kadar');
 
         $hargaHistoryData = $data->hargaEmasHistories()->limit(20)->get();
 
@@ -202,10 +212,12 @@ class HargaEmasController extends Controller
         ]);
         // Satuan selalu gram (field readonly di form)
         $request->merge(['satuan' => HargaEmas::SATUAN_DEFAULT]);
+        $this->paksaTokoUser($request);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
+        HargaEmas::assertUnik($validatedData);
 
         $hargaEmas = HargaEmas::create($validatedData);
 
@@ -214,6 +226,8 @@ class HargaEmasController extends Controller
 
     public function edit(HargaEmas $hargaEmas)
     {
+        abort_unless($hargaEmas->bisaDiaksesOleh(auth()->user()), 404);
+
         $structure = $hargaEmas->structure();
         $data = $hargaEmas;
         return view('dynamiccrud.edit', array_merge($structure, ['data' => $data]));
@@ -221,12 +235,16 @@ class HargaEmasController extends Controller
 
     public function update(Request $request, HargaEmas $hargaEmas)
     {
+        abort_unless($hargaEmas->bisaDiaksesOleh(auth()->user()), 404);
+
         // Satuan selalu gram (field readonly di form)
         $request->merge(['satuan' => HargaEmas::SATUAN_DEFAULT]);
+        $this->paksaTokoUser($request);
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);
+        HargaEmas::assertUnik($validatedData, $hargaEmas->id);
 
         $hargaEmas->update($validatedData);
 
@@ -235,7 +253,21 @@ class HargaEmasController extends Controller
 
     public function destroy(HargaEmas $hargaEmas)
     {
+        abort_unless($hargaEmas->bisaDiaksesOleh(auth()->user()), 404);
+
         $hargaEmas->delete();
         return redirect()->route('harga-emas.index')->with('success', 'Harga Emas deleted successfully.');
+    }
+
+    /**
+     * admin-toko selalu menyimpan harga untuk tokonya sendiri, apa pun yang dikirim form.
+     */
+    private function paksaTokoUser(Request $request): void
+    {
+        $tokoId = auth()->user()->restrictedTokoId();
+
+        if ($tokoId) {
+            $request->merge(['toko_id' => $tokoId]);
+        }
     }
 }

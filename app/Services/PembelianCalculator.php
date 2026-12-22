@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
  * Perhitungan detail pembelian emas (berat dalam gram, harga per gram).
  *
  * - Berat boleh desimal / di bawah 1 gram (mis. 0,5 atau 0.125), presisi 3 desimal (1 mg).
- * - Harga per satuan selalu diambil dari master Harga Emas, bukan dari client.
+ * - Harga per satuan selalu diambil dari master Harga Emas milik toko pembelian, bukan dari client.
  * - Total harga dihitung di server: round(berat x harga per gram).
  */
 class PembelianCalculator
@@ -56,11 +56,11 @@ class PembelianCalculator
     }
 
     /**
-     * Isi satuan, jumlah, harga_per_satuan dan total_harga tiap detail dari master Harga Emas.
+     * Isi satuan, jumlah, harga_per_satuan dan total_harga tiap detail dari Harga Emas toko tsb.
      *
-     * @throws ValidationException jika berat <= 0 atau harga emas tidak ditemukan
+     * @throws ValidationException jika berat <= 0 atau harga emas toko tidak ditemukan
      */
-    public static function fillDetails(array $details): array
+    public static function fillDetails(array $details, ?int $tokoId): array
     {
         foreach ($details as $i => $detail) {
             $berat = round((float) ($detail['berat'] ?? 0), self::BERAT_DECIMALS);
@@ -71,13 +71,14 @@ class PembelianCalculator
                 ]);
             }
 
-            $hargaEmas = HargaEmas::where('emas_asal_id', $detail['emas_asal_id'] ?? null)
+            $hargaEmas = HargaEmas::where('toko_id', $tokoId)
+                ->where('emas_asal_id', $detail['emas_asal_id'] ?? null)
                 ->where('kadar_id', $detail['kadar_id'] ?? null)
                 ->first();
 
             if (!$hargaEmas) {
                 throw ValidationException::withMessages([
-                    "details.$i.emas_asal_id" => 'Harga emas untuk emas asal & kadar ini tidak ditemukan.',
+                    "details.$i.emas_asal_id" => 'Harga emas untuk emas asal & kadar ini belum diatur di toko ini.',
                 ]);
             }
 

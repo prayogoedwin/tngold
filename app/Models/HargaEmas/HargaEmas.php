@@ -3,7 +3,9 @@
 namespace App\Models\HargaEmas;
 
 use App\Models\HargaEmas\HargaEmasHistory;
+use App\Models\Toko;
 use App\Models\User;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -13,6 +15,7 @@ class HargaEmas extends Model
     use SoftDeletes;
     protected $table = 'harga_emas';
     protected $fillable = [
+        'toko_id',
         'emas_asal_id',
         'name',
         'sumber',
@@ -29,6 +32,7 @@ class HargaEmas extends Model
     public const SATUAN_DEFAULT = 'gram';
 
     protected $casts = [
+        'toko_id' => 'integer',
         'kadar_id' => 'integer',
         'jumlah' => 'integer',
         'harga_beli' => 'integer',
@@ -136,6 +140,26 @@ class HargaEmas extends Model
                     'inTable' => true,
                     'inCreateForm' => false,
                     'inEditForm' => false,
+                    'inShowPage' => true,
+                ],
+                [
+                    'name' => 'toko_id',
+                    'data' => 'toko.name',
+                    'display_value' => 'toko.name',
+                    'type' => 'select',
+                    'has_filter' => true,
+                    'validation' => 'required|exists:tokos,id',
+                    'label' => 'Toko',
+                    // admin-toko hanya melihat tokonya sendiri
+                    'options' => Toko::query()
+                        ->when(auth()->user()?->restrictedTokoId(), fn($q, $tokoId) => $q->where('id', $tokoId))
+                        ->orderBy('name')
+                        ->pluck('name', 'id')
+                        ->toArray(),
+                    'required' => true,
+                    'inTable' => true,
+                    'inCreateForm' => true,
+                    'inEditForm' => true,
                     'inShowPage' => true,
                 ],
                 [
@@ -247,6 +271,8 @@ class HargaEmas extends Model
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'toko_id' => $this->toko_id,
+            'toko' => $this->toko?->name,
             'emas_asal_id' => $this->emas_asal_id,
             'kadar_id' => $this->kadar_id,
             'emas_asal' => $this->emasAsal()->first()->name,
@@ -273,6 +299,50 @@ class HargaEmas extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+
+    public function toko()
+    {
+        return $this->belongsTo(Toko::class, 'toko_id');
+    }
+
+    /**
+     * Filter harga emas milik toko tertentu (null = tanpa filter).
+     */
+    public function scopeForToko($query, ?int $tokoId)
+    {
+        return $query->when($tokoId, fn($q) => $q->where('toko_id', $tokoId));
+    }
+
+    /**
+     * admin-toko hanya boleh mengakses harga emas tokonya sendiri.
+     */
+    public function bisaDiaksesOleh(?User $user): bool
+    {
+        $tokoId = $user?->restrictedTokoId();
+
+        return $tokoId === null || $this->toko_id === $tokoId;
+    }
+
+    /**
+     * Satu toko hanya boleh punya satu harga untuk kombinasi emas asal + kadar yang sama.
+     *
+     * @throws ValidationException
+     */
+    public static function assertUnik(array $data, ?int $ignoreId = null): void
+    {
+        $exists = static::query()
+            ->where('toko_id', $data['toko_id'] ?? null)
+            ->where('emas_asal_id', $data['emas_asal_id'] ?? null)
+            ->where('kadar_id', $data['kadar_id'] ?? null)
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->exists();
+
+        if ($exists) {
+            throw ValidationException::withMessages([
+                'emas_asal_id' => 'Harga emas untuk toko, emas asal & kadar ini sudah ada.',
+            ]);
+        }
+    }
 
     public function emasAsal()
     {

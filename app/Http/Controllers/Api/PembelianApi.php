@@ -816,7 +816,7 @@ class PembelianApi extends Controller
         ]);
 
         // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details'], (int) $validatedData['toko_id']);
 
         $selectedTokoId = $validatedData['toko_id'];
 
@@ -909,7 +909,7 @@ class PembelianApi extends Controller
         ]);
 
         // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details'], (int) $validatedData['toko_id']);
 
         $selectedTokoId = $validatedData['toko_id'];
 
@@ -1144,7 +1144,7 @@ class PembelianApi extends Controller
         ]);
 
         // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details'], (int) $validatedData['toko_id']);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';
@@ -1241,7 +1241,7 @@ class PembelianApi extends Controller
         ]);
 
         // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
-        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details'], (int) $validatedData['toko_id']);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';
