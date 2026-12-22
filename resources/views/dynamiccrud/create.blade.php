@@ -82,14 +82,18 @@
                 <div class="mb-4">
                     <x-forms.input :label="$label" :name="$name" type="number"
                         step="{{ $type === 'integer' ? '1' : '0.01' }}"
-                        :value="old($name)" :required="$required" />
+                        :value="old($name, $column['default'] ?? null)" :required="$required"
+                        :readonly="$column['readonly'] ?? false"
+                        :style="($column['readonly'] ?? false) ? 'cursor: not-allowed; opacity: .7;' : null" />
                 </div>
                 @break
 
                 @case('money')
                 <div class="mb-4">
                     <x-forms.input :label="$label" :name="$name" type="number"
-                        :value="old($name)" :required="$required" />
+                        :value="old($name, $column['default'] ?? null)" :required="$required"
+                        :readonly="$column['readonly'] ?? false"
+                        :style="($column['readonly'] ?? false) ? 'cursor: not-allowed; opacity: .7;' : null" />
                 </div>
                 @break
 
@@ -157,7 +161,9 @@
                 {{-- string / text --}}
                 <div class="mb-4">
                     <x-forms.input :label="$label" :name="$name" type="text"
-                        :value="old($name)" :required="$required" />
+                        :value="old($name, $column['default'] ?? null)" :required="$required"
+                        :readonly="$column['readonly'] ?? false"
+                        :style="($column['readonly'] ?? false) ? 'cursor: not-allowed; opacity: .7;' : null" />
                 </div>
                 @endswitch
                 @endforeach
@@ -170,6 +176,9 @@
                     </a>
                 </div>
             </form>
+
+            {{-- script tambahan khusus tabel, mis. resources/views/harga-emas/form-scripts.blade.php --}}
+            @includeIf($table . '.form-scripts')
         </div>
     </div>
 </x-layouts.app>
