@@ -90,6 +90,8 @@ class TokoController extends Controller
             'users.*.id' => 'required|integer|exists:users,id',
         ]);
 
+        $this->pastikanAdminBelumPunyaToko($validatedData['users'] ?? [], null);
+
         DB::transaction(function () use ($validatedData) {
             $adminsIds   = collect($validatedData['users'] ?? [])->pluck('id')->unique()->values();
 
@@ -116,6 +118,8 @@ class TokoController extends Controller
         ]);
 
 
+        $this->pastikanAdminBelumPunyaToko($validatedData['users'] ?? [], $toko->id);
+
         DB::transaction(function () use ($validatedData, $toko) {
             $adminsIds   = collect($validatedData['users'] ?? [])->pluck('id')->unique()->values();
 
@@ -131,5 +135,29 @@ class TokoController extends Controller
     {
         $toko->delete();
         return redirect()->route('tokos.index')->with('success', 'Toko deleted successfully.');
+    }
+
+    /**
+     * 1 admin hanya boleh di 1 toko (API memakai toko pertama milik user).
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    private function pastikanAdminBelumPunyaToko(array $admins, ?int $tokoId): void
+    {
+        $adminIds = collect($admins)->pluck('id')->filter()->unique();
+
+        if ($adminIds->isEmpty()) {
+            return;
+        }
+
+        $sudahPunyaToko = \App\Models\User::whereIn('id', $adminIds)
+            ->whereHas('tokos', fn($q) => $q->when($tokoId, fn($q) => $q->where('tokos.id', '!=', $tokoId)))
+            ->pluck('name');
+
+        if ($sudahPunyaToko->isNotEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'users' => 'Admin sudah terdaftar di toko lain: ' . $sudahPunyaToko->implode(', ') . '. Satu admin hanya boleh di satu toko.',
+            ]);
+        }
     }
 }

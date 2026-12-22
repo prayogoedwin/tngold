@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // response API jangan di-cache hosting/proxy (saldo & transaksi harus selalu terbaru)
+        $middleware->api(append: [
+            \App\Http\Middleware\NoCacheApiResponse::class,
+        ]);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
