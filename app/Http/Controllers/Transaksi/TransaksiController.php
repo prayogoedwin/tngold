@@ -25,7 +25,13 @@ class TransaksiController extends Controller
     public function index()
     {
         $structure = (new Transaksi())->structure();
-        return view('transaksi.index', $structure);
+
+        // filter toko hanya untuk user yang tidak dibatasi ke satu toko (super admin / owner)
+        $tokoOptions = auth()->user()->isRestrictedToAToko()
+            ? []
+            : \App\Models\Toko::orderBy('name')->pluck('name', 'id')->toArray();
+
+        return view('transaksi.index', array_merge($structure, ['tokoOptions' => $tokoOptions]));
     }
 
     public function indexTable(Request $request)
@@ -48,6 +54,10 @@ class TransaksiController extends Controller
                 $transaksis->whereBetween('tanggal', [$start, $end]);
             }
             
+            if($request->filled('toko_id') && ! auth()->user()->isRestrictedToAToko()) {
+                $transaksis->where('toko_id', $request->toko_id);
+            }
+
             if($request->filled('type')) {
                 $transaksis->where('transaksi_tipe_id', $request->type);
             }

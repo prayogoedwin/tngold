@@ -94,6 +94,23 @@
                         </select>
                     </div>
                 </div>
+
+                {{-- Filter toko (admin-toko sudah otomatis hanya melihat tokonya sendiri) --}}
+                @if (!empty($tokoOptions))
+                <div class="flex-1">
+                    <label for="toko_id" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                        Toko
+                    </label>
+                    <div class="relative">
+                        <select id="toko_id" name="toko_id" class="block w-full px-3 py-2 text-sm text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-500 transition-colors">
+                            <option value="">Semua Toko</option>
+                            @foreach ($tokoOptions as $id => $name)
+                            <option value="{{ $id }}" {{ request('toko_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                @endif
             </div>
 
 
@@ -197,11 +214,13 @@
                         d.type = $('#type').val();
                         d.startdate = $('#startdate').val();
                         d.enddate = $('#enddate').val();
+                        d.toko_id = $('#toko_id').val() || '';
                     }
                 },
                 columns: columns,
+                // transaksi terbaru di atas
                 order: [
-                    [0, 'asc']
+                    [0, 'desc']
                 ],
                 language: {
                     search: "_INPUT_",
