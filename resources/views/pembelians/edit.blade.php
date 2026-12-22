@@ -246,11 +246,18 @@
             this.calculateTotal();
         },
 
+        // berat dalam gram, boleh desimal & pakai koma (mis. 0,5) -> 0.5, maks 3 desimal (1 mg)
+        parseBerat(value) {
+            const n = parseFloat(String(value ?? '').trim().replace(',', '.'));
+            return isNaN(n) ? 0 : Math.round(n * 1000) / 1000;
+        },
+
+        // total dibulatkan ke rupiah (dihitung ulang juga di server)
         calculateTotal() {
-            const berat = Number(this.form.berat) || 0;
+            const berat = this.parseBerat(this.form.berat);
             const harga = Number(this.form.harga_per_satuan) || 0;
 
-            this.form.total_harga = berat * harga;
+            this.form.total_harga = Math.round(berat * harga);
         },
 
         save() {
@@ -258,6 +265,14 @@
                 alert('Silakan pilih  Emas.');
                 return;
             }
+
+            const berat = this.parseBerat(this.form.berat);
+            if (berat <= 0) {
+                alert('Isi berat (gram) lebih dari 0, mis. 0,5');
+                return;
+            }
+            this.form.berat = berat;
+            this.calculateTotal();
 
             const item = { ...this.form };
 
@@ -311,8 +326,8 @@
                                     <th class="p-3 text-left">Kadar</th>
                                     <th class="p-3 text-left">Satuan</th>
                                     <th class="p-3 text-left">Jumlah</th>
-                                    <th class="p-3 text-left">Harga per Satuan</th>
-                                    <th class="p-3 text-left">Berat</th>
+                                    <th class="p-3 text-left">Harga per Gram</th>
+                                    <th class="p-3 text-left">Berat (gram)</th>
                                     <th class="p-3 text-left">Total Harga</th>
                                     <th class="p-3 text-left">Keterangan</th>
                                     <th class="p-3 text-center">Aksi</th>
@@ -510,7 +525,7 @@
                             {{-- Harga per Satuan --}}
                             <div class="mb-4">
                                 <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
-                                    Harga per Satuan
+                                    Harga per Gram
                                 </label>
 
                                 <input
@@ -523,13 +538,15 @@
                             {{-- Berat --}}
                             <div class="mb-4">
                                 <label class="block text-sm mb-1 text-gray-700 dark:text-gray-300">
-                                    Berat
+                                    Berat (gram)
                                 </label>
 
                                 <input
                                     type="text"
+                                    inputmode="decimal"
+                                    placeholder="mis. 0,5 atau 2,125"
                                     x-model="form.berat"
-                                    @change="form.total_harga = form.berat * form.harga_per_satuan"
+                                    @input="calculateTotal()"
                                     class="w-full px-4 py-2 rounded-lg border bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                             </div>
 

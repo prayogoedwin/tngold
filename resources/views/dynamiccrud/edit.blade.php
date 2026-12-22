@@ -182,9 +182,6 @@
                     </a>
                 </div>
             </form>
-
-            {{-- script tambahan khusus tabel, mis. resources/views/harga-emas/form-scripts.blade.php --}}
-            @includeIf($table . '.form-scripts')
         </div>
     </div>
 

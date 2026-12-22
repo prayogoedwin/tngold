@@ -27,6 +27,7 @@ class PembelianDetail extends Model
     ];
 
     protected $casts = [
+        'berat' => 'float', // kolom decimal(10,3) -> tetap angka di JSON API
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime'

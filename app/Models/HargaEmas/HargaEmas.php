@@ -26,7 +26,7 @@ class HargaEmas extends Model
         'deleted_by',
     ];
 
-    public const SATUAN_DEFAULT = 'miligram';
+    public const SATUAN_DEFAULT = 'gram';
 
     protected $casts = [
         'kadar_id' => 'integer',
@@ -182,21 +182,6 @@ class HargaEmas extends Model
                     'inShowPage' => true,
                 ],
                 [
-                    // kolom virtual (tidak disimpan): owner input harga per gram,
-                    // dikonversi ke harga_beli per miligram di HargaEmasController
-                    'name' => 'harga_per_gram',
-                    'data' => 'harga_per_gram',
-                    'display_value' => 'harga_per_gram',
-                    'type' => 'money',
-                    'validation' => 'required|numeric|min:0',
-                    'label' => 'Harga per Gram',
-                    'required' => true,
-                    'inTable' => false,
-                    'inCreateForm' => true,
-                    'inEditForm' => true,
-                    'inShowPage' => false,
-                ],
-                [
                     'name' => 'satuan',
                     'data' => 'satuan',
                     'display_value' => 'satuan',
@@ -204,7 +189,7 @@ class HargaEmas extends Model
                     'validation' => 'required|string|max:255',
                     'label' => 'Satuan',
                     'default' => self::SATUAN_DEFAULT,
-                    'readonly' => true, // selalu miligram, tidak bisa diubah
+                    'readonly' => true, // selalu gram, tidak bisa diubah
                     'required' => false,
                     'inTable' => true,
                     'inCreateForm' => true,
@@ -231,8 +216,7 @@ class HargaEmas extends Model
                     'display_value' => 'harga_beli',
                     'type' => 'money',
                     'validation' => 'required|integer|min:0',
-                    'label' => 'Harga Beli (per Miligram)',
-                    'readonly' => true, // dihitung otomatis dari harga_per_gram
+                    'label' => 'Harga Beli (per Gram)',
                     'required' => true,
                     'inTable' => true,
                     'inCreateForm' => true,
@@ -258,28 +242,6 @@ class HargaEmas extends Model
     }
 
     //untuk response api
-    public const MILIGRAM_PER_GRAM = 1000;
-
-    /**
-     * Konversi harga per gram ke harga_beli (per `jumlah` miligram), dibulatkan ke rupiah.
-     */
-    public static function hargaBeliFromHargaPerGram(float $hargaPerGram, int $jumlah = 1): int
-    {
-        return (int) round($hargaPerGram / self::MILIGRAM_PER_GRAM * max($jumlah, 1));
-    }
-
-    /**
-     * Harga per gram (untuk prefill form edit), dihitung balik dari harga_beli.
-     */
-    public function getHargaPerGramAttribute(): ?int
-    {
-        if ($this->harga_beli === null) {
-            return null;
-        }
-
-        return (int) round($this->harga_beli / max((int) $this->jumlah, 1) * self::MILIGRAM_PER_GRAM);
-    }
-
     public function transformed()
     {
         return [

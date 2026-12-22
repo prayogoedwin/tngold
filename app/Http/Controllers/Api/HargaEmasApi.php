@@ -250,10 +250,13 @@ class HargaEmasApi extends Controller
     )]
     public function cekHarga(Request $request)
     {
+        // berat dalam gram, boleh desimal ("0,5" / 0.5)
+        $request->merge(['berat' => \App\Services\PembelianCalculator::normalizeBerat($request->input('berat'))]);
+
         $validatedData = $request->validate([
             'emas_asal_id' => ['required', 'string'],
             'kadar_id' => ['required', 'integer'],
-            'berat' => ['required', 'numeric'],
+            'berat' => ['required', 'numeric', 'gt:0'],
         ]);
 
 
@@ -269,7 +272,7 @@ class HargaEmasApi extends Controller
         }
 
         $berat = (float) $validatedData['berat'];
-        $totalHarga = $hargaEmas->harga_beli * $berat;
+        $totalHarga = \App\Services\PembelianCalculator::hitungTotal((float) $hargaEmas->harga_beli, $berat);
 
 
         return $this->apiResponseOk(

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Pembelian\Pembelian;
 use App\Models\Transaksi\Transaksi;
+use App\Services\PembelianCalculator;
 use OpenApi\Attributes as OA;
 
 class PembelianApi extends Controller
@@ -798,6 +799,9 @@ class PembelianApi extends Controller
         $request->merge(['status' => $status]);
 
 
+        // berat dalam gram, boleh desimal ("0,5" / 0.5)
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
@@ -807,15 +811,18 @@ class PembelianApi extends Controller
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
 
-            'details.*.berat' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
             'details.*.keterangan' => ['nullable', 'string']
         ]);
+
+        // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         $selectedTokoId = $validatedData['toko_id'];
 
         //validasi dulu, barang yang dibeli tidak boleh melebihi saldo yang tersedia
         if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return $this->apiResponseError(
@@ -825,21 +832,6 @@ class PembelianApi extends Controller
             }
         }
 
-        //fill jumlah dan satuan ambil dari harga emas
-        for ($i = 0; $i < count($validatedData['details']); $i++) {
-            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
-                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
-                ->first();
-
-            // dd($hargaEmas);
-
-            if ($hargaEmas) {
-                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
-                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
-                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
-                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
-            }
-        }
         // dd($validatedData);
 
         $pembelian = DB::transaction(function () use ($validatedData, $selectedTokoId) {
@@ -900,6 +892,9 @@ class PembelianApi extends Controller
         $status = "completed";
         $request->merge(['status' => $status]);
 
+        // berat dalam gram, boleh desimal ("0,5" / 0.5)
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
@@ -909,15 +904,18 @@ class PembelianApi extends Controller
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
 
-            'details.*.berat' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
             'details.*.keterangan' => ['nullable', 'string']
         ]);
+
+        // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         $selectedTokoId = $validatedData['toko_id'];
 
         //validasi dulu, barang yang dibeli tidak boleh melebihi saldo yang tersedia
         if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return $this->apiResponseError(
@@ -927,21 +925,6 @@ class PembelianApi extends Controller
             }
         }
 
-        //fill jumlah dan satuan ambil dari harga emas
-        for ($i = 0; $i < count($validatedData['details']); $i++) {
-            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
-                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
-                ->first();
-
-            // dd($hargaEmas);
-
-            if ($hargaEmas) {
-                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
-                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
-                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
-                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
-            }
-        }
         // dd($validatedData);
 
         $pembelian = DB::transaction(function () use ($validatedData, $selectedTokoId) {
@@ -1144,6 +1127,9 @@ class PembelianApi extends Controller
         $status = 'completed';
         $request->merge(['status' => $status]);
 
+        // berat dalam gram, boleh desimal ("0,5" / 0.5)
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
@@ -1153,9 +1139,12 @@ class PembelianApi extends Controller
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
 
-            'details.*.berat' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
             'details.*.keterangan' => ['nullable', 'string']
         ]);
+
+        // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';
@@ -1163,7 +1152,7 @@ class PembelianApi extends Controller
         $selectedTokoId = $validatedData['toko_id'];
 
         if ($perlu_buat_transaksi) {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return $this->apiResponseError(
@@ -1173,21 +1162,6 @@ class PembelianApi extends Controller
             }
         }
 
-        //fill jumlah dan satuan ambil dari harga emas
-        for ($i = 0; $i < count($validatedData['details']); $i++) {
-            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
-                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
-                ->first();
-
-            // dd($hargaEmas);
-
-            if ($hargaEmas) {
-                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
-                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
-                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
-                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
-            }
-        }
 
         $pembelian = DB::transaction(function () use ($validatedData, $pembelian, $perlu_buat_transaksi, $selectedTokoId, $user) {
 
@@ -1250,6 +1224,9 @@ class PembelianApi extends Controller
         $status = 'completed';
         $request->merge(['status' => $status]);
 
+        // berat dalam gram, boleh desimal ("0,5" / 0.5)
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
@@ -1259,9 +1236,12 @@ class PembelianApi extends Controller
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
 
-            'details.*.berat' => ['required', 'numeric'],
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
             'details.*.keterangan' => ['nullable', 'string']
         ]);
+
+        // harga & total dihitung server dari master Harga Emas (harus sebelum cek saldo)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';
@@ -1269,7 +1249,7 @@ class PembelianApi extends Controller
         $selectedTokoId = $validatedData['toko_id'];
 
         if ($perlu_buat_transaksi) {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return $this->apiResponseError(
@@ -1279,21 +1259,6 @@ class PembelianApi extends Controller
             }
         }
 
-        //fill jumlah dan satuan ambil dari harga emas
-        for ($i = 0; $i < count($validatedData['details']); $i++) {
-            $hargaEmas = HargaEmas::where('emas_asal_id', $validatedData['details'][$i]['emas_asal_id'])
-                ->where('kadar_id', $validatedData['details'][$i]['kadar_id'])
-                ->first();
-
-            // dd($hargaEmas);
-
-            if ($hargaEmas) {
-                $validatedData['details'][$i]['jumlah'] = $hargaEmas->jumlah;
-                $validatedData['details'][$i]['satuan'] = $hargaEmas->satuan;
-                $validatedData['details'][$i]['harga_per_satuan'] = $hargaEmas->harga_beli;
-                $validatedData['details'][$i]['total_harga'] = $hargaEmas->harga_beli * $validatedData['details'][$i]['berat'];
-            }
-        }
 
         $pembelian = DB::transaction(function () use ($validatedData, $pembelian, $perlu_buat_transaksi, $selectedTokoId) {
 

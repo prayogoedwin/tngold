@@ -200,18 +200,8 @@ class HargaEmasController extends Controller
         $request->mergeIfMissing([
             'kadar_id' => \App\Models\HargaEmas\HargaEmasKadar::orderBy('id')->value('id'),
         ]);
-        // Satuan selalu miligram (field readonly di form)
+        // Satuan selalu gram (field readonly di form)
         $request->merge(['satuan' => HargaEmas::SATUAN_DEFAULT]);
-
-        // Owner input harga per gram -> simpan harga_beli per miligram
-        if ($request->filled('harga_per_gram')) {
-            $request->merge([
-                'harga_beli' => HargaEmas::hargaBeliFromHargaPerGram(
-                    (float) $request->input('harga_per_gram'),
-                    (int) $request->input('jumlah', 1)
-                ),
-            ]);
-        }
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
@@ -231,18 +221,8 @@ class HargaEmasController extends Controller
 
     public function update(Request $request, HargaEmas $hargaEmas)
     {
-        // Satuan selalu miligram (field readonly di form)
+        // Satuan selalu gram (field readonly di form)
         $request->merge(['satuan' => HargaEmas::SATUAN_DEFAULT]);
-
-        // Owner input harga per gram -> simpan harga_beli per miligram
-        if ($request->filled('harga_per_gram')) {
-            $request->merge([
-                'harga_beli' => HargaEmas::hargaBeliFromHargaPerGram(
-                    (float) $request->input('harga_per_gram'),
-                    (int) $request->input('jumlah', 1)
-                ),
-            ]);
-        }
 
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()

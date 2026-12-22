@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HargaEmas\HargaEmas;
 use App\Models\Pembelian\Pembelian;
 use App\Models\Transaksi\Transaksi;
+use App\Services\PembelianCalculator;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -173,25 +174,28 @@ class PembelianController extends Controller
     {
         $selectedTokoId = session('selected_toko_id');
 
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
             'details' => ['required', 'array', 'min:1'],
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
-            'details.*.satuan' => ['required', 'string'],
-            'details.*.jumlah' => ['required', 'numeric'],
-            'details.*.berat' => ['required', 'numeric'],
+            // berat dalam gram, boleh desimal / di bawah 1 gram
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
             'details.*.keterangan' => ['nullable', 'string', 'max:255'],
-            'details.*.harga_per_satuan' => ['required', 'numeric'],
-            'details.*.total_harga' => ['required', 'numeric'],
         ]);
+
+        // satuan, jumlah, harga_per_satuan & total_harga dihitung ulang di server
+        // dari master Harga Emas (nilai dari browser diabaikan)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         // dd($validatedData);
 
         //validasi dulu, barang yang dibeli tidak boleh melebihi saldo yang tersedia
         if (isset($validatedData['status']) && $validatedData['status'] === 'completed') {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return redirect()->back()->withErrors(['details' => 'Total harga pembelian melebihi saldo yang tersedia.'])->withInput();
@@ -261,24 +265,28 @@ class PembelianController extends Controller
     {
         $selectedTokoId = session('selected_toko_id');
 
+        PembelianCalculator::normalizeRequest($request);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules(),
 
             'details' => ['required', 'array', 'min:1'],
             'details.*.emas_asal_id' => ['required', 'integer'],
             'details.*.kadar_id' => ['required', 'integer'],
-            'details.*.satuan' => ['required', 'string'],
-            'details.*.jumlah' => ['required', 'numeric'],
-            'details.*.berat' => ['required', 'numeric'],
-            'details.*.harga_per_satuan' => ['required', 'numeric'],
-            'details.*.total_harga' => ['required', 'numeric'],
+            // berat dalam gram, boleh desimal / di bawah 1 gram
+            'details.*.berat' => ['required', 'numeric', 'gt:0'],
+            'details.*.keterangan' => ['nullable', 'string', 'max:255'],
         ]);
+
+        // satuan, jumlah, harga_per_satuan & total_harga dihitung ulang di server
+        // dari master Harga Emas (nilai dari browser diabaikan)
+        $validatedData['details'] = PembelianCalculator::fillDetails($validatedData['details']);
 
         //jika status pembelian sebelumnya bukan 'completed' dan status baru adalah 'completed', perlu buat transaksi
         $perlu_buat_transaksi = $pembelian->status !== 'completed' && isset($validatedData['status']) && $validatedData['status'] === 'completed';
 
         if ($perlu_buat_transaksi) {
-            $totalHarga = collect($validatedData['details'])->sum('total_harga');
+            $totalHarga = PembelianCalculator::totalHarga($validatedData['details']);
             $currentSaldo = (new Transaksi())->currentSaldo($selectedTokoId);
             if ($totalHarga > $currentSaldo) {
                 return redirect()->back()->withErrors(['details' => 'Total harga pembelian melebihi saldo yang tersedia.'])->withInput();
