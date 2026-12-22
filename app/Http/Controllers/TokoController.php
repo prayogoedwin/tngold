@@ -37,6 +37,10 @@ class TokoController extends Controller
             return DataTables::of($tokos)
                 ->addIndexColumn()
 
+                ->editColumn('name', function ($toko) {
+                    return '<span class="whitespace-nowrap">' . e($toko->name) . '</span>';
+                })
+
                 ->addColumn('actions', function ($toko) {
                     $actions = '';
 
@@ -58,7 +62,7 @@ class TokoController extends Controller
                     return $actions;
                 })
 
-                ->rawColumns(['actions'])
+                ->rawColumns(['actions','name'])
                 ->make(true);
         }
     }
