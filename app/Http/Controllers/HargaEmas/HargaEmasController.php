@@ -196,6 +196,11 @@ class HargaEmasController extends Controller
 
     public function store(Request $request)
     {
+        // Kadar tidak ditampilkan di form create, default ke kadar pertama di tabel
+        $request->mergeIfMissing([
+            'kadar_id' => \App\Models\HargaEmas\HargaEmasKadar::orderBy('id')->value('id'),
+        ]);
+
         $validatedData = $request->validate([
             ...$this->model->getValidationRules()
         ]);

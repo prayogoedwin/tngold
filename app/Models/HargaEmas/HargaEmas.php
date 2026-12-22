@@ -175,7 +175,7 @@ class HargaEmas extends Model
                     'required' => true,
                     'inTable' => true,
                     'options' => \App\Models\HargaEmas\HargaEmasKadar::all()->pluck('name', 'id')->toArray(),
-                    'inCreateForm' => true,
+                    'inCreateForm' => false, // otomatis pakai kadar pertama (lihat HargaEmasController@store)
                     'inEditForm' => true,
                     'inShowPage' => true,
                 ],

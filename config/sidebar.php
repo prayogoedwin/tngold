@@ -93,13 +93,14 @@ return [
                 'active' => 'harga-emas-emas-asal*',
                 'permission' => 'view-harga-emas-emas-asal',
             ],
-            [
-                'title' => 'Kadar',
-                'icon' => 'fas-percentage',
-                'route' => 'harga-emas-kadars.index',
-                'active' => 'harga-emas-kadars*',
-                'permission' => 'view-harga-emas-kadars',
-            ],
+            // Menu Kadar disembunyikan: isinya hanya 1, dipakai sebagai default di Harga Emas
+            // [
+            //     'title' => 'Kadar',
+            //     'icon' => 'fas-percentage',
+            //     'route' => 'harga-emas-kadars.index',
+            //     'active' => 'harga-emas-kadars*',
+            //     'permission' => 'view-harga-emas-kadars',
+            // ],
         ],
     ],
     [
