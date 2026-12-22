@@ -126,10 +126,15 @@ class Toko extends Model
                     'type' => 'has-many',
                     'validation' => 'nullable|array|max:255',
                     'label' => 'Admins',
-                    //user yang rolenya admin-toko, dan yang belum punya toko
+                    //user yang rolenya admin-toko, dan yang belum punya toko (atau sudah jadi admin toko ini)
                     'options' => User::whereHas('roles', function($query) {
                         $query->where('name', 'admin-toko');
-                    })->whereDoesntHave('tokos')->pluck('name', 'id')->toArray(),
+                    })->where(function ($query) {
+                        $query->whereDoesntHave('tokos');
+                        if ($this->exists) {
+                            $query->orWhereHas('tokos', fn($q) => $q->where('tokos.id', $this->id));
+                        }
+                    })->pluck('name', 'id')->toArray(),
                     'required' => false,
                     'inTable' => false,
                     'inCreateForm' => true,

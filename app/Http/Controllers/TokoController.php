@@ -86,11 +86,12 @@ class TokoController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            ...$this->model->getValidationRules()
+            ...$this->model->getValidationRules(),
+            'users.*.id' => 'required|integer|exists:users,id',
         ]);
 
         DB::transaction(function () use ($validatedData) {
-            $adminsIds   = collect($validatedData['admins'] ?? [])->pluck('id')->unique()->values();
+            $adminsIds   = collect($validatedData['users'] ?? [])->pluck('id')->unique()->values();
 
             $toko = Toko::create($validatedData);
 
@@ -110,12 +111,13 @@ class TokoController extends Controller
     public function update(Request $request, Toko $toko)
     {
         $validatedData = $request->validate([
-            ...$this->model->getValidationRules()
+            ...$this->model->getValidationRules(),
+            'users.*.id' => 'required|integer|exists:users,id',
         ]);
 
 
         DB::transaction(function () use ($validatedData, $toko) {
-            $adminsIds   = collect($validatedData['admins'] ?? [])->pluck('id')->unique()->values();
+            $adminsIds   = collect($validatedData['users'] ?? [])->pluck('id')->unique()->values();
 
             $toko->update($validatedData);
 
