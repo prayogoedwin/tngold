@@ -36,7 +36,7 @@
             @endif
 
             @if (auth()->user()->hasPermission('create-' . $table) && ($canCreate ?? true) !== false)
-            <a href="{{ route($table . '.create') }}">
+            <a href="{{ route($table . '.createPemasukan') }}">
                 <x-button type="primary">{{ __('Buat Pemasukan ') }}</x-button>
             </a>
             <a href="{{ route($table . '.create') }}">
