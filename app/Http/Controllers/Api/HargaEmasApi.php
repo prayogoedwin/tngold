@@ -442,7 +442,8 @@ class HargaEmasApi extends Controller
                                 new OA\Property(property: 'kadar_id', type: 'integer', example: 1),
                                 new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                                 new OA\Property(property: 'jumlah', type: 'number', example: 1),
-                                new OA\Property(property: 'harga_beli', type: 'number', example: 1250000)
+                                new OA\Property(property: 'harga_beli', type: 'number', example: 1250000),
+                                new OA\Property(property: 'toko_id', type: 'number', example: 1),
                             ]
                         )
                     ]
@@ -566,6 +567,7 @@ class HargaEmasApi extends Controller
                     new OA\Property(property: 'kadar', type: 'string', example: '24K'),
                     new OA\Property(property: 'satuan', type: 'string', example: 'gram'),
                     new OA\Property(property: 'jumlah', type: 'number', example: 1),
+                    new OA\Property(property: 'toko_id', type: 'number', example: 1),
                     new OA\Property(property: 'harga_beli', type: 'number', example: 1260000)
                 ]
             )
