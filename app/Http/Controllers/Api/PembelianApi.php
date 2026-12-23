@@ -670,6 +670,245 @@ class PembelianApi extends Controller
         );
     }
 
+    #[OA\Get(
+        path: '/pembelians/{pembelian}/struk',
+        operationId: 'getPembelianStruk',
+        summary: 'Get thermal receipt (struk) data for a purchase',
+        description: 'Generates structured receipt data, plain text receipt, and Base64-encoded ESC/POS bytes for mobile thermal printing. Requires the show-pembelians permission.',
+        tags: ['Pembelian'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'pembelian',
+                in: 'path',
+                description: 'id pembelian',
+                required: true,
+                schema: new OA\Schema(type: 'integer')
+            ),
+            // new OA\Parameter(
+            //     name: 'width',
+            //     in: 'query',
+            //     description: 'Character width per line (32 for 58mm, 48 for 80mm)',
+            //     required: false,
+            //     schema: new OA\Schema(type: 'integer', default: 32)
+            // ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Struk pembelian generated successfully',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Struk pembelian retrieved successfully.'),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'receipt', type: 'object'),
+                                new OA\Property(property: 'setting', type: 'object'),
+                                new OA\Property(property: 'text', type: 'string'),
+                                new OA\Property(property: 'escpos_base64', type: 'string'),
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Pembelian not found'),
+        ]
+    )]
+    public function struk(Request $request, Pembelian $pembelian)
+    {
+        // $width = $request->integer('width', 32);
+        // if (!in_array($width, [32, 48], true)) {
+        //     $width = 32;
+        // }
+        $width = 32; //temporary fixed width for now
+
+        $pembelian->load(['details.emas_asal', 'details.kadar', 'createdBy']);
+        $transaksi = $pembelian->transaksiOne();
+        $toko = $pembelian->tokoOne() ?? $transaksi?->toko;
+
+        $details = $pembelian->details->map(function ($detail) {
+            return [
+                'emas_asal' => $detail->emas_asal?->name ?? '-',
+                'kadar' => $detail->kadar?->name ?? '-',
+                'satuan' => $detail->satuan ?? 'gr',
+                'harga_per_satuan' => (float) $detail->harga_per_satuan,
+                'berat' => (float) $detail->berat,
+                'total_harga' => (float) $detail->total_harga,
+            ];
+        })->values()->all();
+
+        $receipt = [
+            'no_invoice' => $pembelian->no_invoice,
+            'status' => $pembelian->status,
+            'tanggal' => $pembelian->tanggal?->toIso8601String(),
+            'tanggal_formatted' => $pembelian->tanggal?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-',
+            'nama_pembeli' => $pembelian->nama_pembeli,
+            'no_hp_pembeli' => $pembelian->no_hp_pembeli,
+            'keterangan' => $pembelian->keterangan,
+            'kasir' => $pembelian->createdBy?->name,
+            'total_berat' => $pembelian->totalBerat(),
+            'total_harga' => $pembelian->totalHarga(),
+            'toko' => [
+                'name' => $toko?->name ?? config('app.name', 'Toko Emas'),
+                'address' => $toko?->address,
+                'phone' => $toko?->phone,
+            ],
+            'details' => $details,
+            'printed_at' => now()->timezone('Asia/Jakarta')->format('d M Y H:i'),
+        ];
+
+        $setting = [
+            'width' => $width,
+            'timezone' => 'Asia/Jakarta',
+            'footer' => ['Terima kasih', 'Sampai jumpa kembali'],
+        ];
+
+        $built = $this->buildThermalStruk($receipt, $setting);
+
+        return $this->apiResponseOk(
+            data: [
+                'receipt' => $receipt,
+                'setting' => $setting,
+                'text' => $built['text'],
+                'escpos_base64' => $built['escpos_base64'],
+            ],
+            message: 'Struk pembelian retrieved successfully.'
+        );
+    }
+
+    private function buildThermalStruk(array $receipt, array $setting): array
+    {
+        $w = $setting['width'] ?? 32;
+        $ascii = static fn (?string $s): string => preg_replace('/[^\x20-\x7E\n]/', '', (string) ($s ?? '')) ?? '';
+        $rp = static fn ($n): string => 'Rp ' . number_format((float) $n, 0, ',', '.');
+        $num = static fn ($n): string => number_format((float) $n, 0, ',', '.');
+        $lineLR = static function (string $left, string $right) use ($w, $ascii): string {
+            $left = $ascii($left);
+            $right = $ascii($right);
+            $space = $w - strlen($left) - strlen($right);
+            if ($space <= 0) {
+                return $left . ' ' . $right . "\n";
+            }
+            return $left . str_repeat(' ', $space) . $right . "\n";
+        };
+        $divider = static fn (string $char = '-'): string => str_repeat($char, $w) . "\n";
+        $wrap = static fn (string $text): string => wordwrap($ascii($text), $w, "\n", true) . "\n";
+
+        $esc = "\x1B";
+        $gs = "\x1D";
+        $cmdInit = $esc . '@';
+        $cmdAlignLeft = $esc . 'a' . "\x00";
+        $cmdAlignCenter = $esc . 'a' . "\x01";
+        $cmdBoldOn = $esc . 'E' . "\x01";
+        $cmdBoldOff = $esc . 'E' . "\x00";
+        $cmdDoubleOn = $esc . '!' . "\x30";
+        $cmdDoubleOff = $esc . '!' . "\x00";
+        $cmdFeed4 = $esc . 'd' . "\x04";
+        $cmdCut = $gs . 'V' . 'B' . "\x00";
+
+        $toko = $receipt['toko'] ?? [];
+        $tokoName = $ascii($toko['name'] ?? 'TOKO EMAS');
+
+        $bytes = $cmdInit;
+        $text = '';
+
+        // Header
+        $bytes .= $cmdAlignCenter . $cmdBoldOn . $cmdDoubleOn;
+        $bytes .= $tokoName . "\n";
+        $text .= $tokoName . "\n";
+        $bytes .= $cmdDoubleOff . $cmdBoldOff;
+
+        if (!empty($toko['address'])) {
+            $addr = $wrap($toko['address']);
+            $bytes .= $addr;
+            $text .= $addr;
+        }
+        if (!empty($toko['phone'])) {
+            $phoneLine = 'Telp: ' . $ascii($toko['phone']) . "\n";
+            $bytes .= $phoneLine;
+            $text .= $phoneLine;
+        }
+        $bytes .= $divider('=');
+        $text .= $divider('=');
+
+        // Info transaksi
+        $bytes .= $cmdAlignLeft;
+        $infoLines = [
+            $lineLR('No', $receipt['no_invoice'] ?? '-'),
+        ];
+        if (!empty($receipt['status'])) {
+            $infoLines[] = $lineLR('Status', strtoupper((string) $receipt['status']));
+        }
+        $infoLines[] = $lineLR('Tgl', $receipt['tanggal_formatted'] ?? '-');
+        if (!empty($receipt['kasir'])) {
+            $infoLines[] = $lineLR('Kasir', $receipt['kasir']);
+        }
+        $infoLines[] = $divider('-');
+
+        // Customer
+        $infoLines[] = $lineLR('Customer', $receipt['nama_pembeli'] ?? '-');
+        if (!empty($receipt['no_hp_pembeli'])) {
+            $infoLines[] = $lineLR('No. HP', $receipt['no_hp_pembeli']);
+        }
+        $infoLines[] = $divider('-');
+
+        foreach ($infoLines as $line) {
+            $bytes .= $line;
+            $text .= $line;
+        }
+
+        // Items
+        foreach ($receipt['details'] ?? [] as $it) {
+            $titleLine = $wrap(($it['emas_asal'] ?? '-') . ' - ' . ($it['kadar'] ?? '-'));
+            $detailLine = $lineLR(
+                '  ' . ($it['berat'] ?? 0) . ' ' . ($it['satuan'] ?? 'gr') . ' x ' . $num($it['harga_per_satuan'] ?? 0),
+                $num($it['total_harga'] ?? 0)
+            );
+            $bytes .= $titleLine . $detailLine;
+            $text .= $titleLine . $detailLine;
+        }
+
+        $bytes .= $divider('-');
+        $text .= $divider('-');
+
+        // Total
+        $beratLine = $lineLR('Total Berat', (string) ($receipt['total_berat'] ?? 0));
+        $totalLine = $lineLR('TOTAL', $rp($receipt['total_harga'] ?? 0));
+
+        $bytes .= $beratLine . $cmdBoldOn . $totalLine . $cmdBoldOff;
+        $text .= $beratLine . $totalLine;
+
+        if (!empty($receipt['keterangan'])) {
+            $ketLine = $divider('-') . $wrap('Ket: ' . $receipt['keterangan']);
+            $bytes .= $ketLine;
+            $text .= $ketLine;
+        }
+
+        $bytes .= $divider('=');
+        $text .= $divider('=');
+
+        // Footer
+        $bytes .= $cmdAlignCenter;
+        foreach ($setting['footer'] ?? [] as $f) {
+            $fLine = $ascii($f) . "\n";
+            $bytes .= $fLine;
+            $text .= $fLine;
+        }
+        $printedLine = 'Dicetak: ' . $ascii($receipt['printed_at'] ?? '-') . "\n";
+        $bytes .= $printedLine . $cmdFeed4 . $cmdCut;
+        $text .= $printedLine;
+
+        return [
+            'text' => $text,
+            'escpos_base64' => base64_encode($bytes),
+        ];
+    }
+
     #[OA\Post(
         path: '/pembelians',
         operationId: 'createPembelian',

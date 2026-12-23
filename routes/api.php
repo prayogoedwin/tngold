@@ -62,6 +62,7 @@ Route::prefix('pembelian')->group(function () {
         Route::get('pembelians/statistik-hari-ini', [PembelianApi::class, 'getStatistikHariIni'])->middleware('permission:view-pembelians');
         Route::get('pembelians/statistik-7hari', [PembelianApi::class, 'getStatistik7HariTerakhir'])->middleware('permission:view-pembelians');
         Route::get('pembelians/{pembelian}', [PembelianApi::class, 'show'])->middleware('permission:show-pembelians');
+        Route::get('pembelians/{pembelian}/struk', [PembelianApi::class, 'struk'])->middleware('permission:show-pembelians');
         Route::put('pembelians/{pembelian}', [PembelianApi::class, 'updatePembelian'])->middleware('permission:edit-pembelians');
         Route::delete('pembelians/{pembelian}', [PembelianApi::class, 'destroy'])->middleware('permission:delete-pembelians');
 
@@ -156,6 +157,7 @@ Route::prefix('internal')->group(function () {
         Route::get('pembelians/statistik-hari-ini', [PembelianApi::class, 'getStatistikHariIni'])->middleware('permission:view-pembelians');
         Route::get('pembelians/statistik-7hari', [PembelianApi::class, 'getStatistik7HariTerakhir'])->middleware('permission:view-pembelians');
         Route::get('pembelians/{pembelian}', [PembelianApi::class, 'show'])->middleware('permission:show-pembelians');
+        Route::get('pembelians/{pembelian}/struk', [PembelianApi::class, 'struk'])->middleware('permission:show-pembelians');
         Route::put('pembelians/{pembelian}', [PembelianApi::class, 'updateInternal'])->middleware('permission:edit-pembelians');
         Route::delete('pembelians/{pembelian}', [PembelianApi::class, 'destroy'])->middleware('permission:delete-pembelians');
 
