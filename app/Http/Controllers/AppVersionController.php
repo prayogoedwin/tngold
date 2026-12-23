@@ -127,16 +127,16 @@ class AppVersionController extends Controller
         if ($request->has('url_apk_file')) {
             // dd('masuk sini');
 
-            //format file = tngold_{tipe}_{versi}.apk
+            //format file = tngold_{tipe}_{tipe_version}_{versi}.apk
 
             $file = $request->file('url_apk_file');
-            $filename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.' . $file->getClientOriginalExtension();
+            $filename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['tipe_version'] . '_' . $validatedData['version'] . '.' . $file->getClientOriginalExtension();
             $file->storeAs('apk_files', $filename, 'public');
             $validatedData['url_apk_file'] = $filename;
         }
         else {
             //jika tida ada maka tetap generate
-            $validatedData['url_apk_file'] = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.apk';
+            $validatedData['url_apk_file'] = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['tipe_version'] . '_' . $validatedData['version'] . '.apk';
         }
 
         $object = AppVersion::create($validatedData);
@@ -161,7 +161,7 @@ class AppVersionController extends Controller
         if ($request->has('url_apk_file')) {
             // dd('masuk sini');
 
-            //format file = tngold_{tipe}_{versi}.apk
+            //format file = tngold_{tipe}_{tipe_version}_{versi}.apk
 
             //delete old file if exists
             if ($appVersion->url_apk_file) {
@@ -169,18 +169,18 @@ class AppVersionController extends Controller
             }
 
             $file = $request->file('url_apk_file');
-            $filename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.' . $file->getClientOriginalExtension();
+            $filename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['tipe_version'] . '_' . $validatedData['version'] . '.' . $file->getClientOriginalExtension();
             $file->storeAs('apk_files', $filename, 'public');
             $validatedData['url_apk_file'] = $filename;
         }
         else {
             //jika tida ada maka tetap generate
-            $validatedData['url_apk_file'] = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.apk';
+            $validatedData['url_apk_file'] = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['tipe_version'] . '_' . $validatedData['version'] . '.apk';
 
             //edit file name if exists
             if ($appVersion->url_apk_file) {
                 $oldFilename = $appVersion->url_apk_file;
-                $newFilename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['version'] . '.apk';
+                $newFilename = 'tngold_' . $validatedData['tipe'] . '_' . $validatedData['tipe_version'] . '_' . $validatedData['version'] . '.apk';
                 if ($oldFilename !== $newFilename) {
                     Storage::disk('public')->move('apk_files/' . $oldFilename, 'apk_files/' . $newFilename);
                 }
